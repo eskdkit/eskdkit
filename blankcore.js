@@ -381,11 +381,11 @@
   function headerXml(g, o) {
     var S = g.S, pt = function (mm) { return (mm * PT).toFixed(2) + 'pt'; };
     var f = g.regions.frame;
-    var rect = '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr><w:r><w:rPr><w:sz w:val="2"/></w:rPr><w:pict>' +
+    var rect = !f ? '' : '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr><w:r><w:rPr><w:sz w:val="2"/></w:rPr><w:pict>' +
       '<v:rect id="eskdFrame" o:spid="_x0000_s1025" style="position:absolute;margin-left:' + pt(f[0]) + ';margin-top:' + pt(S.H - f[3]) + ';width:' + pt(f[2] - f[0]) + ';height:' + pt(f[3] - f[1]) +
       ';z-index:-251658240;mso-position-horizontal-relative:page;mso-position-vertical-relative:page" filled="f" strokecolor="black" strokeweight="1.7pt"><w10:wrap anchorx="page" anchory="page"/></v:rect>' +
       '</w:pict></w:r></w:p>';
-    var parts = [rect];
+    var parts = f && !o.noFrame ? [rect] : [];
     ['side', 'sideTop', 'g26'].forEach(function (k) {
       var R = g.regions[k]; if (!R) return;
       // у графы 26 рамка совпадает с линиями рамки листа — рисуем только свои стороны
@@ -394,12 +394,14 @@
       parts.push(TINY);
     });
     // «Копировал» и «Формат» — таблица без линий под рамкой
+    if (g.copy && g.copy.length) {
     var cp = g.copy, xs = [cp[0].x0, cp[0].x1, cp[1].x0, cp[1].x1];
     var CT = { xs: xs, ys: [S.fy0, 0], rows: [[
       { c0: 0, c1: 1, x0: xs[0], x1: xs[1], yt: S.fy0, yb: 0, b: {}, texts: [{ t: cp[0].t, s: 8, al: 'c' }] },
       { c0: 1, c1: 2, x0: xs[1], x1: xs[2], yt: S.fy0, yb: 0, b: {}, texts: [] },
       { c0: 2, c1: 3, x0: xs[2], x1: xs[3], yt: S.fy0, yb: 0, b: {}, texts: [{ t: cp[1].t, s: 8, al: 'c' }] }]] };
     parts.push(tableXml(CT, { font: o.font, italic: o.italic, float: { x: xs[0], y: S.H - S.fy0 } }));
+    }
     parts.push(TINY);
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ' + NS + ' xmlns:w10="urn:schemas-microsoft-com:office:word">' + parts.join('') + '</w:hdr>';
   }
@@ -413,7 +415,7 @@
   function buildDocx(first, next, o) {
     o = o || {};
     var S = first.S, gs = o.gapSide != null ? o.gapSide : 5, gt = o.gapTop != null ? o.gapTop : 5, lm = S.fx0 + gs, rm = S.W - S.fx1 + gs;
-    var topM = S.fy0 + (first.regions.g26 ? 14 : 0) + gt, botM = S.fy0 + (next ? next.regions.tb[3] - next.regions.tb[1] : first.regions.tb[3] - first.regions.tb[1]) + gt;
+    var topM = S.fy0 + (first.regions.g26 ? 14 : 0) + gt, botM = S.fy0 + (next ? next.regions.tb[3] - next.regions.tb[1] : first.regions.tb ? first.regions.tb[3] - first.regions.tb[1] : 0) + gt;
     var tinyH = 20 / 1440 * 25.4;
     var files = {};
     files['[Content_Types].xml'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
@@ -437,7 +439,7 @@
     files['word/settings.xml'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' + (o.updateFields ? '<w:updateFields w:val="true"/>' : '') + '<w:defaultTabStop w:val="709"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>';
     // заголовок 1 / колонтитул 1 — первый лист; 2 — последующие
     files['word/header1.xml'] = headerXml(first, o);
-    files['word/footer1.xml'] = footerXml(first, o, lm);
+    files['word/footer1.xml'] = first.regions.tb ? footerXml(first, o, lm) : '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ' + NS + '>' + TINY + '</w:ftr>';
     if (next) { files['word/header2.xml'] = headerXml(next, o); files['word/footer2.xml'] = footerXml(next, o, lm); }
     var refs = next ? '<w:headerReference w:type="default" r:id="rId5"/><w:headerReference w:type="first" r:id="rId3"/><w:footerReference w:type="default" r:id="rId6"/><w:footerReference w:type="first" r:id="rId4"/>'
       : '<w:headerReference w:type="default" r:id="rId3"/><w:footerReference w:type="default" r:id="rId4"/>';
