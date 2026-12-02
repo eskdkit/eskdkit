@@ -53,12 +53,22 @@
         cur = { text: it.s, x0: it.x, x1: it.x + it.w, y: it.y, fs: it.fs, page: num, li: { off: 0, x: it.x, w: it.w, len: it.s.length }, parts: [{ x: it.x, w: it.w, s: it.s, fs: it.fs }] };
       });
       if (cur) rowSegs.push(cur);
-      rowSegs.forEach(function (s) { s.text = s.text.replace(/\s+/g, ' ').trim(); });
+      rowSegs.forEach(function (s) { s.text = s.text.replace(/[\u2010\u2011]/g, '-').replace(/\u00ad\s*$/, '-').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim(); });
       rowSegs = rowSegs.filter(function (s) { return s.text; });
       segs = segs.concat(rowSegs);
       if (rowSegs.length) { lines.push(rowSegs.map(function (s) { return s.text; }).join('   ')); rowsOut.push(rowSegs); }
     });
 
+    // Перенос строки: «пере-» + «нос» → «перенос»; «2.105-» + «2019» и «-» + «01» в обозначениях → без пробела, дефис сохраняется
+    function joinWrap(a, b) {
+      if (!/-$/.test(a) || /\s-$/.test(a)) return a + ' ' + b;
+      if (/[а-яёa-z]-$/i.test(a) && /^[а-яёa-z]/.test(b)) {
+        if (/^(то|либо|нибудь|таки|ка|де|с)(?![а-яё])/.test(b) || /(^|[^а-яё])(кое|кой|по|во)-$/i.test(a)) return a + b; // какой-либо, кое-где, по-русски
+        return a.slice(0, -1) + b;
+      }
+      if (/[\dA-ZА-ЯЁ.)]-$/.test(a) && /^[\dA-ZА-ЯЁ]/.test(b)) return a + b;
+      return a + ' ' + b;
+    }
     // Блоки: фрагменты одной колонки, идущие подряд по вертикали
     var blocks = [];
     segs.forEach(function (s) {
@@ -72,8 +82,7 @@
         if (gap < bestGap) { best = b; bestGap = gap; }
       });
       if (best) {
-        best.text = /[а-яё]-$/.test(best.text) && /^[а-яё]/.test(s.text)
-          ? best.text.slice(0, -1) + s.text : best.text + ' ' + s.text;
+        best.text = joinWrap(best.text, s.text);
         best.last = s; best.x0 = Math.min(best.x0, s.x0); best.x1 = Math.max(best.x1, s.x1);
       } else blocks.push({ text: s.text, last: s, x0: s.x0, x1: s.x1, page: num });
     });
