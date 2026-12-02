@@ -227,24 +227,32 @@
   }
 
   function parseSpec(doc, own) {
-    var items = [], section = '', secNorm = SPEC_SECTIONS.map(norm);
+    var items = [], section = '', kitSub = '', varB = false, exec = '', secNorm = SPEC_SECTIONS.map(norm);
+    var NONSTD = /^[А-ЯЁA-Z]{1,4}\d{0,3}\.\d{2,6}(?:\.\d{2,6}){1,3}(?:-\d{2,3})?$/;
     doc.pages.forEach(function (p) { var stop = false; specLines(p).forEach(function (L) {
       var line = L.t;
       if (stop) return;
       if (/^\*{1,3}\s?[А-ЯЁа-яёA-Za-z]/.test(line)) { stop = true; return; } // сноски под таблицей
       if (/^Изм\.|Разраб|Лит\.\s+(Масса|Лист)/.test(line)) { stop = true; return; }
       var cells = line.split(/\s{3,}/);
-      if (cells.length === 1) { var si = secNorm.indexOf(norm(cells[0])); if (si >= 0) { section = SPEC_SECTIONS[si]; return; } }
+      if (cells.length === 1) { var si = secNorm.indexOf(norm(cells[0])); if (si >= 0) { section = SPEC_SECTIONS[si]; kitSub = ''; return; } }
+      // раздел спецификации «Комплект монтажных частей» (и подобные) — состав комплекта без отдельной спецификации
+      if (/^Комплект\s+(монтажных|запасных|принадлежностей|инструмента|ЗИП)/i.test(line) && !parseDesig(line)) { section = 'Комплекты'; kitSub = line.replace(/\s{2,}/g, ' ').trim(); return; }
+      // групповая спецификация, вариант Б: «Переменные данные для исполнений», затем обозначения исполнений
+      if (/^Переменные\s+данные/i.test(line.replace(/\s+/g, ' '))) { varB = true; return; }
+      if (varB && cells.length === 1) { var de = parseDesig(cells[0]); if (de && /-\d{2,3}$/.test(de.base) && !de.code) { exec = de.base; section = ''; return; } }
       if (!section || /Изм\.|Разраб|Утв\.|Копировал/.test(line)) return;
       if (/(^|\s)\d{1,2}\s+(ЗАМ|НОВ|ИЗМ|АНН|Зам\.|Нов\.)\s/.test(line)) return; // строка изменений в основной надписи
       var k = -1, d = null;
       for (var i = 0; i < cells.length && k < 0; i++) { d = parseDesig(cells[i]); if (d) k = i; }
+      if (k < 0 && kitSub) { for (var j0 = 0; j0 < cells.length; j0++) if (NONSTD.test(cells[j0])) { d = { base: cells[j0], code: '', nonstd: true, index: 0 }; k = j0; break; } }
       var prevIt = items.length ? items[items.length - 1] : null;
       var inName = L.geo && L.x0 >= L.nameS - 2 * L.k;
       if (L.geo && k < 0 && !inName && prevIt && !/^((А\d|A\d|БЧ)\s+)?\d{1,3}\s/.test(line)) return; // текст вне граф (сноски)
       // многострочная запись без позиции: количество стоит на последней строке
       if (k < 0 && inName && prevIt && prevIt.page === p.num && !prevIt.qty && !prevIt.multi && prevIt.section === section &&
-          ['Стандартные изделия', 'Прочие изделия', 'Материалы', 'Комплекты'].indexOf(section) >= 0 && !/^\d{1,3}\s/.test(cells[0])) {
+          !/^\d{1,3}\s/.test(cells[0]) && !/^(Вер|Лист|Листов|Изм|Масса|Масштаб|Копировал|Формат|Инв|Подп|Взам)\b/.test(cells[0]) && !(kitSub && prevIt.kit !== kitSub) &&
+          (['Стандартные изделия', 'Прочие изделия', 'Материалы', 'Комплекты'].indexOf(section) >= 0 || /^[а-яёa-z\d(«"]/.test(cells[0]))) {
         prevIt.name = /-$/.test(prevIt.name) ? prevIt.name + cells[0] : prevIt.name + ' ' + cells[0];
         var rr = cells.slice(1);
         if (L.hasQ && rr.length && /^(\d+([.,]\d+)?(\s?(кг|г|т|м|мм|см|м2|м3|л|мл|шт|компл)\.?)?|[\d\/]+)$/.test(rr[0])) { prevIt.qty = rr[0]; rr = rr.slice(1); }
@@ -257,7 +265,16 @@
         return;
       }
       var lead, name, rest;
-      if (k >= 0) {
+      if (k < 0 && kitSub) { // строки комплекта: обозначение может быть «чужим» (Р21.610.003.005-01) или отсутствовать
+        var ci = -1; for (var j = 0; j < cells.length; j++) if (NONSTD.test(cells[j])) { ci = j; break; }
+        if (ci >= 0) { d = { base: cells[ci], code: '', nonstd: true, index: 0 }; k = ci; }
+        else {
+          var mk = /^((?:А\d|A\d|БЧ)\s+)?(?:(\d{1,3})\s+)?(.*)$/.exec(cells.join('   ')), sp2 = mk[3].split(/\s{3,}/);
+          if (!/[A-Za-zА-Яа-яЁё]/.test(sp2[0])) return;
+          lead = [(mk[1] || '').trim(), mk[2] || '']; name = sp2[0]; rest = sp2.slice(1);
+        }
+      }
+      if (lead) {} else if (k >= 0) {
         lead = (cells.slice(0, k).join(' ') + ' ' + cells[k].slice(0, d.index)).trim().split(/\s+/);
         name = cells[k + 1] || '';
         rest = cells.slice(k + 2);
@@ -281,7 +298,7 @@
       while (q > 0 && /^(\d+([.,\/]\d+)?|[-–—]|[хxХX])$/.test(tk[q - 1])) q--;
       if (tk.length - q >= 2 || (tk.length - q === 1 && /^[хxХX]$/.test(tk[q]))) { if (tk.length - q >= 2) multi = true; name = tk.slice(0, q).join(' '); }
       else if (tk.length - q === 1) { if (!qty && /^\d+([.,]\d+)?$/.test(tk[q])) qty = tk[q]; name = tk.slice(0, q).join(' '); }
-      items.push({ section: section, pos: pos ? +pos : null, format: fmt, base: d ? d.base : '', code: d ? d.code : '', name: name, page: p.num, qty: multi ? '' : qty, note: note, multi: multi });
+      items.push({ section: section, pos: pos ? +pos : null, format: fmt, base: d ? d.base : '', code: d ? d.code : '', name: name, page: p.num, qty: multi ? '' : qty, note: note, multi: multi, kit: kitSub, exec: exec });
     }); });
     return items;
   }

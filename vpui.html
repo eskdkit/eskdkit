@@ -206,7 +206,7 @@
     var raw = [];
     for (var i = 1; i <= pdf.numPages; i++) { var pg = await pdf.getPage(i); var tc = await pg.getTextContent(); var vp = pg.getViewport({ scale: 1 }); raw.push({ items: tc.items, vt: vp.transform, H: vp.height }); doc.pages.push(PNK.buildPage(i, tc.items)); }
     var meta = PNK.analyze(doc);
-    var items = (meta.spec || []).map(function (it) { return { section: it.section, base: it.base, code: it.code, name: it.name, qty: it.qty, note: it.note, multi: it.multi }; });
+    var items = (meta.spec || []).map(function (it) { return { section: it.section, base: it.base, code: it.code, name: it.name, qty: it.qty, note: it.note, multi: it.multi, kit: it.kit || '', exec: it.exec || '' }; });
     var group = doc.pages.some(function (p) { return p.lines.some(function (l) { return /Кол\.?\s*на\s*исполн/i.test(l); }); }) || items.some(function (it) { return it.multi; });
     var base = meta.desig && meta.desig.base ? meta.desig.base : ((VP.DESIG.exec(file.name) || [])[1] || '');
     if (group) {
@@ -222,14 +222,18 @@
     var txt = doc.pages.map(function (p) { return p.lines.join(' '); }).join(' ');
     var skip = !ok && code && code !== 'СП' ? code : '';
     var notext = !ok && !skip && /Наименование/.test(txt) && /Приме/.test(txt);
-    return { file: file.name, base: base, name: meta.productName || '', items: items, group: group, kind: 'pdf', ok: ok, skip: skip, notext: notext };
+    var res = { file: file.name, base: base, name: meta.productName || '', items: items, group: group, kind: 'pdf', ok: ok, skip: skip, notext: notext };
+    if (ok && !group) { var vb = VP.variantB(res); if (vb) { res.virtual = vb; res.varB = vb.length - 1; } }
+    return res;
   }
   async function readXls(file) {
     var wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' });
     var rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '', blankrows: true });
     var p = SPEC.parseRows(rows);
     var base = (VP.DESIG.exec(file.name) || [])[1] || '';
-    return { file: file.name, base: base, name: '', items: p.items.map(function (it) { return { section: it.section, base: it.base, code: it.code, name: it.name, qty: it.qty, note: it.note, multi: false }; }), group: false, kind: 'xls', ok: p.items.length > 0 };
+    var res = { file: file.name, base: base, name: '', items: VP.fromRows(p.items.map(function (it) { return { section: it.section, base: it.base, code: it.code, desig: it.desig, name: it.name, qty: it.qty, note: it.note, multi: false }; })), group: false, kind: 'xls', ok: p.items.length > 0 };
+    var vb = VP.variantB(res); if (vb) { res.virtual = vb; res.varB = vb.length - 1; }
+    return res;
   }
   async function addFiles(files) {
     $('status').textContent = 'Читаю файлы…';
@@ -242,7 +246,7 @@
   }
   // групповая спецификация разворачивается в спецификации исполнений
   function regroup(s) { s.grp.base = s.base; s.virtual = GRP.toSpecs(s.grp, s.file, s.name); s.items = []; s.virtual.forEach(function (v) { s.items = s.items.concat(v.items); }); }
-  function flat() { var out = []; specs.forEach(function (s) { if (!s.ok) return; if (s.grp) out.push.apply(out, s.virtual); else out.push(s); }); return out; }
+  function flat() { var out = []; specs.forEach(function (s) { if (!s.ok) return; if (s.virtual) { if (!s.grp) { s.virtual[0].base = s.base; } out.push.apply(out, s.virtual); } else out.push(s); }); return out; }
   function referenced() {
     var refs = {};
     flat().forEach(function (s) { s.items.forEach(function (it) { if (it.base && ['Комплексы', 'Сборочные единицы', 'Комплекты'].indexOf(it.section) >= 0) refs[it.base] = 1; }); });

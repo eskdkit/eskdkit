@@ -2,7 +2,7 @@
    и сводная потребность в материалах на изделие (не форма ЕСКД — справочная таблица). */
 (function (root) {
   'use strict';
-  var VERSION = '0.2';
+  var VERSION = '0.3';
   function str(v) { return v == null ? '' : String(v).replace(/ /g, ' ').replace(/\s+/g, ' ').trim(); }
   function low(v) { return str(v).toLowerCase().replace(/ё/g, 'е'); }
   var DESIG = /([А-ЯЁA-Z]{4}\.\d{6}\.\d{3}(?:-\d{2,3})?)/;
@@ -49,6 +49,33 @@
   function secRank(t) { return { 'Детали': -1, 'Прочие': 1, 'Материалы': 3 }[t] || 0; }
   function sectionOf(name) { var n = low(name); for (var i = 0; i < SECT.length; i++) if (SECT[i][0].test(n)) return SECT[i][1]; return 'Прочие'; }
 
+  /* ---------- Групповая спецификация, вариант Б (постоянные + переменные данные исполнений) ---------- */
+  // постоянные данные действуют для всех исполнений, переменные добавляются к ним (ГОСТ Р 2.113)
+  function variantB(spec) {
+    var execs = []; spec.items.forEach(function (it) { if (it.exec && execs.indexOf(it.exec) < 0) execs.push(it.exec); });
+    if (!execs.length) return null;
+    var common = spec.items.filter(function (it) { return !it.exec; });
+    return [{ base: spec.base, name: spec.name, file: spec.file, items: common, ok: true }].concat(execs.map(function (e) {
+      return { base: e, name: spec.name, file: spec.file, items: common.concat(spec.items.filter(function (it) { return it.exec === e; })), ok: true };
+    }));
+  }
+
+  // строки из Excel: раздел «Комплект монтажных частей» и вариант Б («Переменные данные для исполнений», затем обозначения исполнений)
+  function fromRows(items) {
+    var out = [], kitSub = '', varB = false, exec = '';
+    items.forEach(function (it) {
+      var sec = it.section || '';
+      if (/^Переменные\s+данные/i.test(sec) || /^Переменные\s+данные/i.test(it.name || '')) { varB = true; return; }
+      if (varB && it.base && /-\d{2,3}$/.test(it.base) && !it.code && !str(it.name) && !str(it.qty)) { exec = it.base; return; }
+      var o = Object.assign({}, it);
+      if (/^Комплект\s+(монтажных|запасных|принадлежностей|инструмента|ЗИП)/i.test(sec)) { o.kit = sec; o.section = 'Комплекты'; }
+      if (exec) o.exec = exec;
+      if (!o.base && o.section === 'Комплекты' && str(o.desig)) o.base = str(o.desig); // «чужое» обозначение в комплекте
+      out.push(o);
+    });
+    return out;
+  }
+
   /* ---------- Состав изделия ---------- */
   // specs: [{ base, name, items:[{section, base, name, qty, note, multi}], group, file }]
   function build(specs, rootBase, opt) {
@@ -58,7 +85,7 @@
     var rootSpec = by[rootBase];
     if (!rootSpec) return { error: 'Не найдена спецификация изделия ' + rootBase + '.', warnings: warn };
     // кратность каждой спецификации на одно изделие: отдельно «на изделие» и «в комплекты»
-    var mult = {}, kit = {}, order = [], missing = {};
+    var mult = {}, kit = {}, order = [], missing = {}, assumed = [];
     function visit(s, m, inKit, path) {
       if (path.indexOf(s.base) >= 0) { warn.push({ sev: 'error', msg: 'Циклическая ссылка в составе: ' + path.concat(s.base).join(' → ') + '.' }); return; }
       if (!mult[s.base]) { mult[s.base] = 0; kit[s.base] = 0; order.push(s.base); }
@@ -67,16 +94,16 @@
         if (['Комплексы', 'Сборочные единицы', 'Комплекты'].indexOf(it.section) < 0 || !it.base) return;
         var child = by[it.base];
         var q = num(it.qty);
-        if (!child) { if (!missing[it.base]) { missing[it.base] = s.base; } return; }
+        // нет спецификации — изделие считается покупным и идёт в ВП одной позицией
+        if (!child) { if (!missing[it.base]) missing[it.base] = s.base; assumed.push({ it: it, parent: s.base, q: q, toKit: inKit || it.section === 'Комплекты' }); return; }
         if (it.multi || !q) { warn.push({ sev: 'error', msg: 'В спецификации ' + s.base + ' не удалось прочитать количество для ' + it.base + ' — её покупные изделия не учтены.' }); return; }
         visit(child, m * q.n, inKit || it.section === 'Комплекты', path.concat(s.base));
       });
     }
     visit(rootSpec, 1, false, []);
-    Object.keys(missing).forEach(function (b) {
-      warn.push({ sev: 'note', msg: 'Нет спецификации на ' + b + ' (входит в ' + missing[b] + '). Если это сборочная единица с покупными изделиями, загрузите и её спецификацию.' });
-    });
-    specs.forEach(function (s) { if (s.base && mult[s.base] == null) warn.push({ sev: 'note', msg: 'Спецификация ' + s.base + ' не входит в состав ' + rootBase + ' и не учтена.' }); });
+    if (assumed.length) warn.push({ sev: 'warn', msg: 'Считаются покупными, потому что их спецификаций нет среди загруженных: ' + Object.keys(missing).join(', ') + '. Если какая-то из них — ваша сборочная единица или комплект, загрузите её спецификацию.' });
+    var stem = function (b) { return String(b || '').replace(/-\d{2,3}$/, ''); }, usedStem = {}; order.forEach(function (b) { usedStem[stem(b)] = 1; });
+    specs.forEach(function (s) { if (s.base && mult[s.base] == null && !usedStem[stem(s.base)]) warn.push({ sev: 'note', msg: 'Спецификация ' + s.base + ' не входит в состав ' + rootBase + ' и не учтена.' }); });
 
     var entries = {}, mats = {};
     order.forEach(function (b) {
@@ -109,7 +136,8 @@
         // остальное (DIN, ISO, изделия без стандарта) — покупное, и в ВП оно попадает в любом случае
         var notStd = it.section === 'Стандартные изделия' && !/(^|[\s(])(ГОСТ|ОСТ|РСТ|СТО|СТП)(?=[\s\d]|$)/.test(it.name + ' ' + (it.note || ''));
         if (notStd) warn.push({ sev: 'warn', msg: 'В спецификации ' + b + ' строка «' + it.name + '» стоит в разделе «Стандартные изделия», но изделие не по ГОСТ, ОСТ или стандарту организации. По ГОСТ Р 2.106 место ему в «Прочих изделиях»; в ВП оно включено как покупное.' });
-        var isBuy = it.section === 'Прочие изделия' || notStd || (opt.withStandard && it.section === 'Стандартные изделия');
+        var kitBuy = it.section === 'Комплекты' && !it.base && !!it.kit; // строки раздела «Комплект монтажных частей» без обозначения
+        var isBuy = kitBuy || it.section === 'Прочие изделия' || notStd || (opt.withStandard && it.section === 'Стандартные изделия');
         var isMat = it.section === 'Материалы';
         if (!isBuy && !isMat) return;
         var q = num(it.qty) || num(it.note);
@@ -121,17 +149,23 @@
           if (opt.through) addEntry(sd.name, sd.doc, 'Материалы', unit, b, q.n, q.frac);
           return;
         }
-        addEntry(sd.name, sd.doc, sectionOf(sd.name), it.note && !num(it.note) ? it.note : '', b, q.n, q.frac);
+        addEntry(sd.name, sd.doc, sectionOf(sd.name), it.note && !num(it.note) ? it.note : '', b, q.n, q.frac, null, kitBuy);
       });
     });
+    assumed.forEach(function (a) {
+      if (!a.q) { warn.push({ sev: 'warn', msg: 'В спецификации ' + a.parent + ' не указано количество для ' + a.it.base + ' — строка пропущена.' }); return; }
+      if (mult[a.parent] == null) return;
+      var sd = splitDoc(a.it.name);
+      addEntry(sd.name, a.it.base + (a.it.code ? ' ' + a.it.code : ''), sectionOf(sd.name), '', a.parent, a.q.n, a.q.frac, null, a.toKit);
+    });
     // kuda — куда входит; qn — количество в одну единицу «куда входит»; mb — спецификация, кратность которой берётся (по умолчанию kuda)
-    function addEntry(name, doc, section, note, kuda, qn, frac, mb) {
+    function addEntry(name, doc, section, note, kuda, qn, frac, mb, toKit) {
       mb = mb || kuda;
-      var k = section + '|' + low(name) + '|' + doc + (section === 'Материалы' ? '|' + note : '');
+      var k = section + '|' + low(name).replace(/[хХ×*]/g, 'x').replace(/\s+/g, '') + '|' + doc + (section === 'Материалы' ? '|' + note : '');
       if (!entries[k]) entries[k] = { name: name, doc: doc, section: section, rows: [], note: note };
       var e = entries[k], row = e.rows.filter(function (r) { return r.kuda === kuda; })[0];
       if (!row) { row = { kuda: kuda, perItem: 0, inKits: 0, frac: false }; e.rows.push(row); }
-      row.perItem += qn * mult[mb]; row.inKits += qn * kit[mb];
+      if (toKit) row.inKits += qn * (mult[mb] + kit[mb]); else { row.perItem += qn * mult[mb]; row.inKits += qn * kit[mb]; }
       if (section !== 'Материалы' && (frac || !Number.isInteger(mult[mb] + kit[mb]))) row.frac = true; // материалы — всегда десятичной дробью
     }
     function addMat(name, doc, unit, kuda, qn, mb) {
@@ -150,7 +184,8 @@
       return { title: n, entries: list };
     });
     var materials = Object.keys(mats).map(function (k) { return mats[k]; }).sort(function (a, b) { return natural(a.name, b.name); });
-    return { sections: sections, materials: materials, warnings: warn, used: order, mult: mult, kit: kit };
+    var seenW = {}; warn = warn.filter(function (w) { if (seenW[w.msg]) return false; seenW[w.msg] = 1; return true; });
+    return { sections: sections, materials: materials, warnings: warn, used: order, mult: mult, kit: kit, assumed: Object.keys(missing) };
   }
 
   /* ---------- Геометрия: А3 горизонтально, формы 5 и 5а ---------- */
@@ -262,8 +297,10 @@
       out.push([s.title, '', '', '', '', '', '', '', '', '']);
       s.entries.forEach(function (e) {
         var tot = 0;
-        e.rows.forEach(function (r, i) { var t = r.perItem + r.inKits; tot += t; out.push([i ? '' : e.name, '', i ? '' : e.doc, '', r.kuda, r.perItem || '', r.inKits || '', '', t, i ? '' : e.note]); });
-        if (e.rows.length > 1) out.push(['', '', '', '', 'Итого', '', '', '', tot, '']);
+        // дробное количество («1/8» — одна упаковка на 8 изделий) — дробью, как в PDF
+        var xq = function (n, frac) { if (!n) return ''; if (!frac) return n; var f = fmtQ(n, true); return /\//.test(f) ? f : n; }, anyFrac = false;
+        e.rows.forEach(function (r, i) { var t = r.perItem + r.inKits; tot += t; if (r.frac) anyFrac = true; out.push([i ? '' : e.name, '', i ? '' : e.doc, '', r.kuda, xq(r.perItem, r.frac), xq(r.inKits, r.frac), '', xq(t, r.frac), i ? '' : e.note]); });
+        if (e.rows.length > 1) out.push(['', '', '', '', 'Итого', '', '', '', xq(tot, anyFrac), '']);
       });
     });
     return out;
@@ -458,6 +495,6 @@
     return { norms: norms, parts: Object.keys(norms).length, rows: nRows, warnings: warn };
   }
 
-  var api = { VERSION: VERSION, build: build, parseNorms: parseNorms, normsTemplate: normsTemplate, buildGroup: buildGroup, renderGroup: renderGroup, tableRowsGroup: tableRowsGroup, materialRowsGroup: materialRowsGroup, linesGroup: linesGroup, fmtQ: fmtQ, render: render, tableRows: tableRows, materialRows: materialRows, splitDoc: splitDoc, sectionOf: sectionOf, num: num, DESIG: DESIG, G: G, lines: lines, paginate: paginate };
+  var api = { VERSION: VERSION, build: build, variantB: variantB, fromRows: fromRows, parseNorms: parseNorms, normsTemplate: normsTemplate, buildGroup: buildGroup, renderGroup: renderGroup, tableRowsGroup: tableRowsGroup, materialRowsGroup: materialRowsGroup, linesGroup: linesGroup, fmtQ: fmtQ, render: render, tableRows: tableRows, materialRows: materialRows, splitDoc: splitDoc, sectionOf: sectionOf, num: num, DESIG: DESIG, G: G, lines: lines, paginate: paginate };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VP = api;
 })(typeof window !== 'undefined' ? window : globalThis);
