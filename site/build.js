@@ -30,6 +30,7 @@ const NAV = [
   ['specifikaciya.html', 'Спецификация'],
   ['perechen.html', 'Перечень ПЭ3'],
   ['vedomost.html', 'ВП'],
+  ['vedomost-specifikacij.html', 'ВС'],
   ['ramka.html', 'Рамка'],
   ['blanki.html', 'Бланки'],
   ['proverka-gost.html', 'ГОСТы'],
@@ -246,6 +247,16 @@ const CARDS_SRC = `
     </ul>
     <span class="go">Собрать ведомость →</span>
   </a>
+  <a class="tool" href="vedomost-specifikacij.html">
+    <h3>Ведомость спецификаций</h3>
+    <p>Спецификации изделия, сборочных единиц и комплектов — ВС по ГОСТ Р 2.106 на листах А4.</p>
+    <ul>
+      <li>«Куда входит» и количество в каждой спецификации;</li>
+      <li>общее количество с итоговой чертой;</li>
+      <li>ссылки на ВС составных частей, PDF и Excel.</li>
+    </ul>
+    <span class="go">Собрать ВС →</span>
+  </a>
   <a class="tool" href="sravnenie.html">
     <h3>Сравнение версий</h3>
     <p>Две версии чертежа или BOM — и сразу видно, что изменилось.</p>
@@ -262,7 +273,7 @@ const CARDS = {};
 CARDS_SRC.replace(/<a class="tool" href="([^"]+)">[\s\S]*?<\/a>/g, (m, href) => { CARDS[href] = m; return m; });
 const GROUPS = [
   { id: 'drawings', title: 'Чертежи', items: [['blanki.html', 'Бланки и рамки'], ['ramka.html', 'Рамка на PDF'], ['dopuski-posadki.html', 'Допуски и посадки'], ['obshchie-dopuski.html', 'Общие допуски'], ['oboznachenie.html', 'Обозначения']], primary: ['blanki.html', 'ramka.html', 'dopuski-posadki.html', 'obshchie-dopuski.html'] },
-  { id: 'spec', title: 'Спецификации и BOM', items: [['specifikaciya.html', 'Спецификация'], ['perechen.html', 'Перечень элементов ПЭ3'], ['vedomost.html', 'Ведомость покупных ВП'], ['specifikaciya-v-excel.html', 'Спецификация из PDF в Excel'], ['sravnenie.html', 'Сравнение версий']], primary: ['specifikaciya.html', 'perechen.html', 'vedomost.html', 'specifikaciya-v-excel.html'] },
+  { id: 'spec', title: 'Спецификации и BOM', items: [['specifikaciya.html', 'Спецификация'], ['perechen.html', 'Перечень элементов ПЭ3'], ['vedomost.html', 'Ведомость покупных ВП'], ['vedomost-specifikacij.html', 'Ведомость спецификаций ВС'], ['specifikaciya-v-excel.html', 'Спецификация из PDF в Excel'], ['sravnenie.html', 'Сравнение версий']], primary: ['specifikaciya.html', 'perechen.html', 'vedomost.html', 'vedomost-specifikacij.html', 'specifikaciya-v-excel.html'] },
   { id: 'text', title: 'Текстовые документы', items: [['shablon-word.html', 'Шаблон Word по ГОСТ Р 2.105'], ['titulnyj-list.html', 'Титульный лист, ЛУ, ЛРИ'], ['vedomost-ssylochnyh.html', 'Ведомость ссылочных документов'], ['proverka-gost.html', 'Проверка актуальности ГОСТ']], primary: ['shablon-word.html', 'titulnyj-list.html', 'vedomost-ssylochnyh.html', 'proverka-gost.html'] },
   { id: 'kd', title: 'Комплект КД', items: [['prednormokontrol.html', 'Преднормоконтроль'], ['sostav-kd.html', 'Состав комплекта КД'], ['oboznachenie.html', 'Обозначения'], ['sravnenie.html', 'Сравнение версий'], ['proverka-gost.html', 'Проверка ГОСТ']], primary: ['prednormokontrol.html', 'sostav-kd.html', 'oboznachenie.html', 'sravnenie.html'] }
 ];
@@ -270,7 +281,7 @@ const ROLES = [
   { id: 'konstruktor', title: 'Конструктор', page: 'dlya-konstruktora.html', h1: 'Инструменты для конструктора',
     seo: 'Инструменты для конструктора онлайн — допуски, спецификация, рамки и бланки по ЕСКД бесплатно',
     lead: 'Посчитать посадку, оформить спецификацию и чертёж, проверить обозначения и комплект перед сдачей — без установки программ.',
-    tools: ['dopuski-posadki.html', 'obshchie-dopuski.html', 'specifikaciya.html', 'blanki.html', 'ramka.html', 'oboznachenie.html', 'sostav-kd.html', 'prednormokontrol.html', 'sravnenie.html'] },
+    tools: ['dopuski-posadki.html', 'obshchie-dopuski.html', 'specifikaciya.html', 'vedomost-specifikacij.html', 'blanki.html', 'ramka.html', 'oboznachenie.html', 'sostav-kd.html', 'prednormokontrol.html', 'sravnenie.html'] },
   { id: 'shemotehnik', title: 'Электронщик', page: 'dlya-shemotehnika.html', h1: 'Инструменты для схемотехника и разработчика электроники',
     seo: 'Перечень элементов ПЭ3, спецификация и ВП из BOM онлайн — инструменты для схемотехника',
     lead: 'BOM из Altium, KiCad или Excel — в перечень элементов, спецификацию и ведомость покупных по ЕСКД. Сравнение версий BOM.',
@@ -278,11 +289,11 @@ const ROLES = [
   { id: 'normokontrol', title: 'Нормоконтролёр', page: 'dlya-normokontrolera.html', h1: 'Инструменты для нормоконтролёра',
     seo: 'Инструменты для нормоконтролёра — проверка КД по ЕСКД онлайн, актуальность ГОСТ, обозначения, комплектность',
     lead: 'Формальная проверка документов, ссылки на заменённые ГОСТ, обозначения по ГОСТ Р 2.201 и комплектность по ГОСТ Р 2.102 — за минуты, а не часы.',
-    tools: ['prednormokontrol.html', 'proverka-gost.html', 'oboznachenie.html', 'sostav-kd.html', 'vedomost-ssylochnyh.html', 'titulnyj-list.html'] },
+    tools: ['prednormokontrol.html', 'proverka-gost.html', 'oboznachenie.html', 'sostav-kd.html', 'vedomost-ssylochnyh.html', 'vedomost-specifikacij.html', 'titulnyj-list.html'] },
   { id: 'oformlenie', title: 'Оформление документации', page: 'dlya-oformleniya-dokumentacii.html', h1: 'Инструменты для тех, кто оформляет документацию',
     seo: 'Оформление документации по ЕСКД онлайн — шаблон Word, титульный лист, рамки, ведомости бесплатно',
     lead: 'Шаблоны и бланки по ГОСТ, титульный лист и лист утверждения, ведомости — чтобы оформление не съедало рабочий день.',
-    tools: ['shablon-word.html', 'titulnyj-list.html', 'blanki.html', 'ramka.html', 'vedomost-ssylochnyh.html', 'specifikaciya.html', 'specifikaciya-v-excel.html'] },
+    tools: ['shablon-word.html', 'titulnyj-list.html', 'blanki.html', 'ramka.html', 'vedomost-ssylochnyh.html', 'vedomost-specifikacij.html', 'specifikaciya.html', 'specifikaciya-v-excel.html'] },
   { id: 'zakupki', title: 'Закупки', page: 'dlya-zakupok.html', h1: 'Инструменты для снабжения и закупок',
     seo: 'Ведомость покупных изделий и спецификация в Excel — инструменты для снабжения и закупок',
     lead: 'Что покупать под изделие: ведомость покупных из спецификаций, перенос спецификации из PDF в Excel, что изменилось в составе между версиями.',
@@ -312,6 +323,9 @@ var h=location.hash.slice(1);bs.forEach(function(b){if(b.dataset.role===h)b.clic
 
 // История изменений: новые записи — сверху. Пишем, что стало возможно, а не как устроено внутри.
 const CHANGES = [
+  { date: '04.12.2026', items: [
+    ['vedomost-specifikacij.html', 'Ведомость спецификаций ВС — новый инструмент', 'ведомость спецификаций по ГОСТ Р 2.106-2019 (форма 3 и 3а, А4) из спецификаций изделия в PDF или Excel: спецификация изделия, сборочных единиц и комплектов, графы «Куда входит» с количеством в каждой спецификации, общее количество на изделие с итоговой чертой, ссылки на ВС составных частей. Групповые спецификации — по исполнениям. Результат в PDF и Excel.']
+  ] },
   { date: '02.12.2026', items: [
     ['sotrudnichestvo.html', 'Инструменты под ваше предприятие', 'новый раздел «Под заказ»: нормоконтроль по стандарту предприятия, спецификации и ведомости по формам предприятия из 1С и PLM, шаблоны, паспорта и этикетки с автозаполнением — на основе бесплатных инструментов сайта.'],
     ['index.html', 'Страницы открываются быстрее', 'библиотеки для чтения PDF, Excel и шрифты вынесены в общие файлы: браузер скачивает их один раз на весь сайт, и страницы инструментов стали в десятки раз легче. Файлы по-прежнему обрабатываются только в браузере. Под каждым инструментом появилось описание: как он работает, как им пользоваться и что получится.'],
@@ -408,6 +422,11 @@ const FAQ = {
     ['Поддерживаются ли групповые спецификации?', 'Да. Спецификации с графами «Кол. на исполнение» разбираются по исполнениям: можно составить групповую ВП сразу на все исполнения или ведомость на одно исполнение.'],
     ['Попадают ли в ВП стандартные изделия и материалы?', 'По ГОСТ Р 2.106 — нет, но стандартные изделия можно включить галочкой. Материалы выводятся отдельно в Excel. Есть сквозной режим: в ведомость включаются детали и материалы, а детали разбираются на материалы по нормам из Excel-шаблона.'],
     ['Почему спецификация в PDF не читается?', 'Чаще всего таблица в PDF нарисована линиями без текста — так бывает, когда в САПР используется векторный шрифт. Сохраните PDF со шрифтом TrueType или заполните Excel-шаблон спецификации.']] },
+  'vedomost-specifikacij.html': { title: 'Ведомость спецификаций (ВС) из спецификаций онлайн по ГОСТ Р 2.106', h: 'Как сделать ведомость спецификаций', qa: [
+    ['Как собрать ВС?', 'Загрузите спецификации изделия, его сборочных единиц и комплектов — PDF или Excel — и выберите изделие. Инструмент пройдёт по составу и запишет спецификации в порядке ГОСТ Р 2.106: сначала спецификацию изделия, затем сборочных единиц, затем комплектов, с графами «Куда входит» и «Общее кол.».'],
+    ['Как считается общее количество?', 'Количество в спецификации умножается на количество всех вышестоящих сборочных единиц. Если клапан входит в корпус (1 шт.) и в передачу (1 шт.), а на изделие приходится 2 корпуса и 8 передач, в ВС будут две строки «Куда входит» — 2 и 8 — и итог 10 под итоговой чертой, как в примере стандарта.'],
+    ['Что делать, если у сборочной единицы своя ВС?', 'Впишите её обозначение в поле «Составные части, на которые есть свои ВС». Её спецификация и спецификации её составных частей не попадут в ведомость, а в конце будет ссылка на её ВС (п. 4.3.1).'],
+    ['Если спецификация сборочной единицы не загружена?', 'Тогда она считается покупной, как в ведомости покупных изделий, и в ВС не записывается — список таких позиций выводится в замечаниях. Если это ваша сборочная единица, загрузите её спецификацию или включите настройку: она будет записана с обозначением и наименованием из вышестоящей спецификации.']] },
   'ramka.html': { title: 'Рамка и основная надпись по ГОСТ Р 2.104 онлайн — чертёж в PDF, удостоверяющий лист', h: 'Как оформить чертёж рамкой и основной надписью', qa: [
     ['Что можно загрузить?', 'Картинку (PNG, JPG) или PDF — например, чертёж или схему, сделанную в программе без шаблонов ЕСКД. Формат листа подбирается автоматически, векторный PDF остаётся векторным.'],
     ['Какая основная надпись?', 'Форма 1 по ГОСТ Р 2.104 для чертежей и схем с дополнительными графами, при необходимости — графа 26 с перевёрнутым обозначением.'],
@@ -468,7 +487,7 @@ const FAQ = {
     ['Что делать с заменёнными стандартами?', 'Ведомость показывает статус каждого стандарта. Если ссылка ведёт на заменённый стандарт, рядом будет действующая редакция — исправьте ссылку в документе-источнике, а в ведомости при необходимости отключите строку.'],
     ['Можно ли загрузить Word?', 'Да, .docx читается вместе с таблицами и колонтитулами. Файлы проверяются в браузере и никуда не отправляются.']
   ] },
-  'proverka-gost.html': { title: 'Проверка актуальности ГОСТ онлайн — действует или заменён, на что заменён', h: 'Как проверить, действуют ли ГОСТы в документе', qa: [
+  'proverka-gost.html': { title: 'Проверка актуальности ГОСТ онлайн — действует или заменён', h: 'Как проверить, действуют ли ГОСТы в документе', qa: [
     ['Как проверить ссылки на стандарты?', 'Вставьте текст или загрузите документ в PDF или Word: чертёж, спецификацию, ТУ, пояснительную записку. Инструмент найдёт все обозначения ГОСТ, ГОСТ Р, ГОСТ ISO/IEC и ПНСТ — с годом и без — и для каждого покажет статус и действующую редакцию.'],
     ['Откуда данные?', 'Из открытых перечней национальных и межгосударственных стандартов Росстандарта — около 39 тысяч действующих и принятых стандартов — плюс сверенные по текстам дополнения, вышедшие после даты выгрузки. Дата данных указана на странице.'],
     ['Как определяется замена?', 'В перечнях Росстандарта только действующие и принятые стандарты. Если стандарта нет среди действующих, а по тому же номеру действует более новый (например, ГОСТ 2.104-2006 и ГОСТ Р 2.104-2023), он показывается как заменённый.'],
@@ -574,6 +593,12 @@ const ABOUT = {
     steps: ['Перетащите PDF или .docx со спецификацией.', 'Проверьте таблицу и при необходимости поправьте ячейки.', 'Скачайте Excel.'],
     gets: ['таблицу Excel по разделам спецификации;', 'отметки о строках групповой спецификации и строках без количества;', 'файл, который открывается в инструменте «Спецификация».'],
     rel: ['specifikaciya.html', 'vedomost.html', 'sravnenie.html'] },
+  'vedomost-specifikacij.html': {
+    p: ['Ведомость спецификаций (ВС) по ГОСТ Р 2.106-2019 перечисляет спецификации изделия, его сборочных единиц и комплектов и показывает, куда входит каждая составная часть и сколько её всего на изделие. Вручную её сверяют по всем спецификациям и пересчитывают при каждом изменении состава — инструмент делает это автоматически из тех же спецификаций, что и ведомость покупных.',
+        'Если составная часть входит в несколько спецификаций, по каждой даётся своя строка «Куда входит», а общее количество подводится под итоговой чертой. Составные части, на которые выпущены свои ВС, в ведомость не записываются — в конце даётся ссылка на их ВС. Для групповых спецификаций ВС составляется на выбранное исполнение.'],
+    steps: ['Загрузите все спецификации изделия — PDF или Excel, включая комплекты.', 'Выберите изделие или исполнение и при необходимости укажите составные части со своими ВС.', 'Проверьте замечания и скачайте ВС в PDF или Excel.'],
+    gets: ['ВС в PDF на формах 3 и 3а с основной надписью;', 'таблицу Excel для правки;', 'замечания: незагруженные спецификации, нечитаемые количества, лишние файлы.'],
+    rel: ['vedomost.html', 'specifikaciya.html', 'sostav-kd.html'] },
   'titulnyj-list.html': {
     p: ['Титульный лист и лист утверждения по ГОСТ Р 2.105-2019 и лист регистрации изменений по ГОСТ Р 2.503-2023 — в PDF и Word. На титульном листе заполняются поля 1–10: ведомство, код ОКПД2 и специальные отметки, грифы «СОГЛАСОВАНО» и «УТВЕРЖДАЮ», наименование изделия и документа, обозначение, подписи разработчиков и графы 19–23 для подшивки.',
         'Лист утверждения выпускают, когда должности и фамилии подписавших не указывают в самом документе: инструмент проставит обозначение с кодом ЛУ, число листов и перечень утверждаемых документов. Лист регистрации изменений — таблица на весь лист с основной надписью по форме 2а. Предпросмотр обновляется при каждом изменении поля.'],
@@ -598,6 +623,7 @@ const CTA = {
   'vedomost-ssylochnyh.html': ['generaciya-dokumentov-po-formam.html', 'Нужна ведомость в форме вашего предприятия или из вашей системы?'],
   'specifikaciya.html': ['generaciya-dokumentov-po-formam.html', 'Нужна спецификация в форме предприятия прямо из 1С, PLM или ERP?'],
   'vedomost.html': ['generaciya-dokumentov-po-formam.html', 'Нужна ВП в форме вашего предприятия, из 1С или для сертификации?'],
+  'vedomost-specifikacij.html': ['generaciya-dokumentov-po-formam.html', 'Нужна разузловка изделия или ведомости прямо из PLM, ERP или 1С?'],
   'perechen.html': ['generaciya-dokumentov-po-formam.html', 'Нужен перечень элементов по правилам вашего предприятия или из вашей библиотеки компонентов?'],
   'specifikaciya-v-excel.html': ['generaciya-dokumentov-po-formam.html', 'Нужен перенос документов в вашу учётную систему или сверка с ней?'],
   'sravnenie.html': ['sotrudnichestvo.html', 'Нужно извещение об изменении в форме вашего предприятия или журнал изменений?'],
@@ -694,6 +720,8 @@ const TOOLS = [
     desc: 'Перечень элементов ПЭ3 из BOM онлайн по ГОСТ 2.701-2008: Altium, KiCad, любой Excel или CSV. Группировка по видам элементов, диапазоны позиционных обозначений, основная надпись по ГОСТ Р 2.104. Бесплатно, обработка в браузере.' },
   { src: 'vpui.html', out: 'vedomost.html', tool: 'vp',
     desc: 'Ведомость покупных изделий (ВП) из спецификаций онлайн по ГОСТ Р 2.106: PDF или Excel, учёт количества сборочных единиц, групповые спецификации с исполнениями, разделы по назначению, сводная потребность в материалах на изделие. Бесплатно, обработка в браузере.' },
+  { src: 'vsui.html', out: 'vedomost-specifikacij.html', tool: 'vs',
+    desc: 'Ведомость спецификаций (ВС) онлайн по ГОСТ Р 2.106: из спецификаций в PDF или Excel — куда входит, количество, общее количество на изделие, комплекты, ссылки на ВС составных частей. PDF по форме 3 и Excel, бесплатно.' },
   { src: 'blankui.html', out: 'blanki.html', tool: 'blank',
     desc: 'Пустые рамки ЕСКД А4–А0 по ГОСТ Р 2.104-2023 скачать бесплатно: формы 1, 2, 2а, дополнительные графы, PDF и шаблон Word с основной надписью и автоматической нумерацией листов.' },
   { src: 'tlui.html', out: 'titulnyj-list.html', tool: 'tl',
@@ -713,7 +741,7 @@ const TOOLS = [
   { src: 'vdui.html', out: 'vedomost-ssylochnyh.html', tool: 'vd',
     desc: 'Ведомость ссылочных документов (ВД) по ГОСТ Р 2.106 онлайн бесплатно: ссылки на ГОСТ, ОСТ, СТО и ТУ из PDF и Word комплекта, наименования из перечней Росстандарта, разделы, PDF с основной надписью и Excel.' },
   { src: 'stdui.html', out: 'proverka-gost.html', tool: 'std',
-    desc: 'Проверка актуальности ГОСТ онлайн бесплатно: вставьте текст или загрузите PDF и Word — ссылки на ГОСТ, ГОСТ Р и ПНСТ сверяются с перечнями Росстандарта: действует, заменён и на что, отменён. Файлы не покидают компьютер.' },
+    desc: 'Введите номер ГОСТ или вставьте целый документ (PDF, Word) — покажем, действует ли стандарт, чем заменён или когда отменён. По перечням Росстандарта, бесплатно.' },
   { src: 'cmpui.html', out: 'sravnenie.html', tool: 'cmp',
     desc: 'Сравнение двух версий чертежа PDF или BOM онлайн: наложение с подсветкой изменений, изменённые размеры и надписи, добавленные и заменённые компоненты, текст извещения об изменении по ГОСТ Р 2.503. Бесплатно, файлы не покидают компьютер.' },
 ];
@@ -1081,7 +1109,7 @@ page('spravka.html',
 page('404.html', 'Страница не найдена | eskdkit.ru', 'Страница не найдена.', `
 <h1>Страница не найдена</h1>
 <p>Такой страницы нет. Возможно, адрес изменился.</p>
-<p><a href="index.html">На главную</a> · <a href="prednormokontrol.html">Преднормоконтроль</a> · <a href="specifikaciya.html">Спецификация</a> · <a href="perechen.html">Перечень элементов</a> · <a href="vedomost.html">ВП</a> · <a href="ramka.html">Рамка</a> · <a href="blanki.html">Бланки</a> · <a href="proverka-gost.html">ГОСТы</a> · <a href="oboznachenie.html">Обозначения</a> · <a href="vedomost-ssylochnyh.html">ВД</a> · <a href="dopuski-posadki.html">Допуски</a> · <a href="obshchie-dopuski.html">Общие допуски</a> · <a href="shablon-word.html">Шаблон Word</a> · <a href="sostav-kd.html">Комплект КД</a> · <a href="specifikaciya-v-excel.html">PDF → Excel</a> · <a href="titulnyj-list.html">Титульный лист</a> · <a href="sravnenie.html">Сравнение</a></p>
+<p><a href="index.html">На главную</a> · <a href="prednormokontrol.html">Преднормоконтроль</a> · <a href="specifikaciya.html">Спецификация</a> · <a href="perechen.html">Перечень элементов</a> · <a href="vedomost.html">ВП</a> · <a href="vedomost-specifikacij.html">ВС</a> · <a href="ramka.html">Рамка</a> · <a href="blanki.html">Бланки</a> · <a href="proverka-gost.html">ГОСТы</a> · <a href="oboznachenie.html">Обозначения</a> · <a href="vedomost-ssylochnyh.html">ВД</a> · <a href="dopuski-posadki.html">Допуски</a> · <a href="obshchie-dopuski.html">Общие допуски</a> · <a href="shablon-word.html">Шаблон Word</a> · <a href="sostav-kd.html">Комплект КД</a> · <a href="specifikaciya-v-excel.html">PDF → Excel</a> · <a href="titulnyj-list.html">Титульный лист</a> · <a href="sravnenie.html">Сравнение</a></p>
 `);
 
 // ---------- Служебные файлы ----------
@@ -1089,7 +1117,7 @@ if (fs.existsSync(path.join(__dirname, 'favicon-custom.svg'))) fs.copyFileSync(p
 else fs.writeFileSync(path.join(OUT, 'favicon.svg'),
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#1f5fa8"/><rect x="5" y="5" width="22" height="22" rx="1" fill="none" stroke="#fff" stroke-width="2"/><path d="M5 20h22M14 20v7M20 20v7" stroke="#fff" stroke-width="1.6"/></svg>\n');
 fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\n# внутренние пути .docx из кода инструментов — не страницы\nDisallow: /word/\nDisallow: /docProps/\nDisallow: /drawings/\nDisallow: /comments\nDisallow: /_rels/\nSitemap: https://' + CFG.domain + '/sitemap.xml\n');
-const urls = ['', 'prednormokontrol.html', 'specifikaciya.html', 'perechen.html', 'vedomost.html', 'ramka.html', 'blanki.html', 'proverka-gost.html', 'oboznachenie.html', 'vedomost-ssylochnyh.html', 'dopuski-posadki.html', 'obshchie-dopuski.html', 'shablon-word.html', 'sostav-kd.html', 'specifikaciya-v-excel.html', 'titulnyj-list.html', 'sravnenie.html', 'spravka.html', 'spravka-perechen-elementov.html', 'spravka-specifikaciya.html', 'spravka-vedomost-pokupnyh.html', 'sotrudnichestvo.html', 'svyaz.html', 'o-sajte.html', 'obnovleniya.html'];
+const urls = ['', 'prednormokontrol.html', 'specifikaciya.html', 'perechen.html', 'vedomost.html', 'vedomost-specifikacij.html', 'ramka.html', 'blanki.html', 'proverka-gost.html', 'oboznachenie.html', 'vedomost-ssylochnyh.html', 'dopuski-posadki.html', 'obshchie-dopuski.html', 'shablon-word.html', 'sostav-kd.html', 'specifikaciya-v-excel.html', 'titulnyj-list.html', 'sravnenie.html', 'spravka.html', 'spravka-perechen-elementov.html', 'spravka-specifikaciya.html', 'spravka-vedomost-pokupnyh.html', 'sotrudnichestvo.html', 'svyaz.html', 'o-sajte.html', 'obnovleniya.html'];
 // Страницы ролей
 ROLES.forEach(r => {
   const others = ROLES.filter(x => x.id !== r.id).map(x => '<a href="' + x.page + '">' + x.title.toLowerCase() + '</a>').join(' · ');
