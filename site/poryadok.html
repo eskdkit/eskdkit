@@ -1,0 +1,305 @@
+<h1>Порядок в конструкторской документации: сколько стоит хаос</h1>
+<p class="lead">Пока порядок держится на людях, кажется, что всё работает. Но поиск документов, изготовление по старым чертежам, ручные ведомости и зависимость от одного-двух сотрудников стоят денег каждый месяц — просто эти деньги не видны в отчётах. Тест за 3 минуты покажет уровень документооборота КД на вашем предприятии и примерную цену проблем в рублях.</p>
+<p class="privacy">Ответы считаются прямо в браузере и никуда не отправляются.</p>
+
+<style>
+  .qz-in { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 18px; margin:6px 0 4px; align-items:end; }
+  .qz-in label { font-size:14px; color:var(--muted); display:block; }
+  .qz-in input, .qz-in select { width:100%; box-sizing:border-box; padding:7px 9px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; margin-top:3px; }
+  .qz-q { border:0; padding:0; margin:18px 0 0; }
+  .qz-q legend { font-weight:600; margin-bottom:6px; padding:0; }
+  .qz-q label { display:flex; gap:8px; align-items:flex-start; padding:6px 10px; border:1px solid var(--line); border-radius:6px; margin:5px 0; cursor:pointer; font-size:15px; }
+  .qz-q label:hover { border-color:var(--accent); }
+  .qz-q input { margin-top:4px; flex:none; }
+  .qz-q label.sel { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent); }
+  .qz-bar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:18px; }
+  .qz-bar button { padding:10px 20px; border-radius:6px; border:0; background:var(--accent); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  .qz-bar button:disabled { opacity:.45; cursor:default; }
+  @media (prefers-color-scheme: dark) { .qz-bar button { color:#15181c; } }
+  #qzRes h2 { margin-top:0; }
+  .qz-lvl { display:inline-block; font-weight:700; padding:3px 10px; border-radius:6px; background:var(--accent); color:#fff; margin-right:6px; }
+  @media (prefers-color-scheme: dark) { .qz-lvl { color:#15181c; } }
+  .qz-sum { font-size:26px; font-weight:700; margin:8px 0 2px; }
+  .qz-tbl { border-collapse:collapse; width:100%; font-size:15px; margin:8px 0; }
+  .qz-tbl td { border-top:1px solid var(--line); padding:6px 4px; vertical-align:top; }
+  .qz-tbl td:last-child { text-align:right; white-space:nowrap; }
+  .qz-risk li { margin:6px 0; }
+</style>
+
+<div class="card" id="qz">
+  <h2 style="margin-top:0">Тест: уровень документооборота КД</h2>
+  <p class="muted" style="margin-top:0">Цифры о предприятии нужны только для оценки в рублях — их можно не трогать, а любой вопрос можно пропустить. Брак здесь — изделия, детали или узлы, изготовленные по неактуальной или ошибочной документации.</p>
+  <div class="qz-in">
+    <label>Конструкторов<input type="number" id="nK" min="0" value="5" placeholder="5"></label>
+    <label>Сотрудников производства, снабжения и ОТК, работающих с КД<input type="number" id="nP" min="0" value="15" placeholder="15"></label>
+    <label>Средняя зарплата этих сотрудников, ₽ в месяц на руки<input type="number" id="cS" min="0" step="5000" value="80000" placeholder="80000"></label>
+    <label>Что чаще всего приходится переделывать из-за ошибок в документах?<select id="cB">
+      <option value="30000">Отдельные детали</option>
+      <option value="150000" selected>Сборочные единицы, платы, узлы</option>
+      <option value="500000">Изделия целиком или партии</option>
+    </select></label>
+    <label>Название предприятия — только для отчёта, необязательно<input type="text" id="org" maxlength="120" placeholder="ООО «…»"></label>
+  </div>
+  <div id="qzQ"></div>
+  <div class="qz-bar"><button type="button" id="qzGo" disabled>Показать результат</button><span class="muted" id="qzLeft"></span></div>
+</div>
+
+<div class="card" id="qzRes" hidden></div>
+
+<h2>Почему собственнику стоит платить за порядок</h2>
+<p>Если косяков не видно, кажется, что платить не за что. Но у хаоса есть цена, просто она размазана по рабочему времени и списывается на «так бывает»:</p>
+<ul>
+  <li><b>Изготовление по неактуальному чертежу.</b> Одна партия брака или переделка с пересогласованием сроков обычно стоит больше, чем наведение порядка целиком.</li>
+  <li><b>Время на поиск и уточнения.</b> Полчаса в день у каждого, кто ищет нужную версию или спрашивает конструктора, — это десятки рабочих дней в год на одного человека.</li>
+  <li><b>Ручные ведомости и сверки.</b> ВП, спецификации, документы для сертификации и закупок, собранные руками, расходятся с КД — и ошибки всплывают при закупке или приёмке.</li>
+  <li><b>Зависимость от людей.</b> Если порядок держится на одном конструкторе или архивариусе, его уход или больничный останавливает сопровождение изделий. Это риск, который не видно, пока он не случится.</li>
+  <li><b>Проверки и приёмка.</b> Заказчик, сертификационный орган или военная приёмка находят расхождения в документах — и подготовка к каждой проверке превращается в аврал.</li>
+</ul>
+
+<h2>Четыре уровня документооборота КД</h2>
+<h3>Уровень 0 — хаос</h3>
+<ul>
+  <li>КД хранится на компьютерах конструкторов, единого архива нет;</li>
+  <li>производство само ищет документы и не знает, какая версия актуальна;</li>
+  <li>выданные копии не учитываются, по старым чертежам продолжают делать;</li>
+  <li>обозначения присваивают как придётся, бывают дубли.</li>
+</ul>
+<h3>Уровень 1 — архив есть, но порядок держится на людях</h3>
+<ul>
+  <li>изменения вносят без извещений или извещения теряются, в цеху лежат неучтённые копии;</li>
+  <li>нормоконтроль формальный или его нет — ошибки находят на производстве;</li>
+  <li>ВП, спецификации и ведомости собирают вручную, и они расходятся с КД;</li>
+  <li>знания у одного-двух человек: уходит сотрудник — уходит порядок.</li>
+</ul>
+<h3>Уровень 2 — отлажено, но с узкими местами</h3>
+<ul>
+  <li>PDM или PLM куплена, но используется как файловое хранилище;</li>
+  <li>состав изделия в КД не совпадает с 1С или ERP;</li>
+  <li>исполнения и версии ведут по-разному в разных отделах, изменение проходит неделями;</li>
+  <li>документы для сертификации и закупок каждый раз собирают заново.</li>
+</ul>
+<h3>Уровень 3 — порядок</h3>
+<p>Единый архив, учтённые копии, изменения по извещениям, нормоконтроль по стандарту предприятия, ведомости из системы. Здесь остаётся только убирать рутину.</p>
+
+<h2>Что предлагаю</h2>
+<ol>
+  <li><b>Аудит документооборота КД.</b> Три встречи: с руководителем, общая с исполнителями — конструкторами, архивом, производством, снабжением, — и финальная презентация результатов руководству; между ними — анкета и разбор обезличенных примеров документов. Выясняем, где теряются документы и время, какие риски, что сделать в первую очередь. Результат — отчёт с планом по шагам и оценкой эффекта: <a href="obrazec-otcheta-audita.html">посмотрите образец отчёта</a>.</li>
+  <li><b>Наладка.</b> Структура архива и учёт копий, правила обозначений и версий, порядок внесения изменений, роли и ответственность, нормоконтроль. Результат — регламенты (СТП, инструкции) под ваше предприятие и сопровождение внедрения.</li>
+  <li><b>Автоматизация рутины.</b> Проверки документов, ведомости и спецификации из учётной системы, сверка состава изделия, шаблоны — <a href="sotrudnichestvo.html">инструменты под ваше предприятие</a> на основе тех, что работают на этом сайте.</li>
+</ol>
+
+<h2>Сроки и стоимость</h2>
+<table class="qz-tbl">
+  <tr><td><b>Экспресс-аудит дистанционно</b><br><span class="muted">три встречи: с руководителем, общая с исполнителями, финальная презентация; анкета, разбор обезличенных документов, отчёт с планом по шагам — <a href="obrazec-otcheta-audita.html">образец</a></span></td><td>от 80 000 ₽<br><span class="muted">1–2 недели</span></td></tr>
+  <tr><td><b>Аудит с выездом</b><br><span class="muted">1–2 дня на предприятии: разговор с конструкторами, архивом и цехом; отчёт и презентация руководству</span></td><td>от 150 000 ₽<br><span class="muted">+ дорога и проживание</span></td></tr>
+  <tr><td><b>Наладка</b><br><span class="muted">регламенты, внедрение и сопровождение по этапам — по плану после аудита</span></td><td>от 100 000 ₽<br><span class="muted">за этап</span></td></tr>
+</table>
+<p>Автоматизация рутины — <a href="sotrudnichestvo.html">по оценке задачи</a>. Первая консультация — бесплатно.</p>
+
+<h2>Частые вопросы</h2>
+<h3>У нас всё работает — зачем что-то менять?</h3>
+<p>Если тест показал уровень 3 — менять и правда нечего. Если ниже, посмотрите на оценку в рублях: обычно она в разы больше стоимости аудита. Даже когда всё держится на опытных людях, порядок нужен на случай их отпуска, болезни или ухода.</p>
+<h3>Мы купили PDM, а порядка нет. Почему?</h3>
+<p>Система хранит документы, но не задаёт правила: кто и как вносит изменения, как учитываются копии, как присваиваются обозначения. Без регламентов PDM становится просто хранилищем файлов. Аудит покажет, каких правил не хватает.</p>
+<h3>Нужен ли выезд на предприятие?</h3>
+<p>Не обязательно: экспресс-аудит проходит дистанционно — три онлайн-встречи (с руководителем, общая с исполнителями и финальная презентация), анкета и несколько обезличенных документов. Коммерческая тайна и документы с ограниченным доступом не нужны. Если важно увидеть процесс своими глазами и поговорить с цехом — возможен аудит с выездом.</p>
+<h3>С чего начать?</h3>
+<p>Пройдите тест выше и <a href="svyaz.html">напишите</a> результат — его можно скопировать кнопкой. Предложу, с чего начать именно у вас.</p>
+
+<!--QZLIBS-->
+<script>
+(function () {
+  // p — баллы (0 — хорошо); hk / hp — потери часов в неделю на конструктора / сотрудника производства; inc — случаев брака или переделки в год
+  var Q = [
+    { t: 'Где хранится конструкторская документация?', o: [
+      ['В PDM, PLM или едином архиве с правами доступа', 0],
+      ['В общей сетевой папке — кто как сложит', 1, { hk: 1, hp: 0.5 }, 'КД в общей папке без правил: нужную версию ищут и уточняют у авторов.', 'единый архив с правилами хранения и доступа'],
+      ['У конструкторов на их компьютерах', 3, { hk: 2, hp: 1.5 }, 'КД на компьютерах конструкторов: при уходе сотрудника или поломке диска документы теряются.', 'единый архив и перенос в него действующей КД'] ] },
+    { t: 'Как производство получает документы?', o: [
+      ['Учтённые копии из архива или из системы', 0],
+      ['Просят у конструктора по почте или в мессенджере', 2, { hk: 1, hp: 1 }, 'Документы передаются в обход учёта: в цеху нет уверенности, что версия актуальна.', 'учёт выдачи копий и абонентов'],
+      ['Ищут сами, где найдут', 3, { hk: 0.5, hp: 2 }, 'Производство само ищет документы — прямой путь к изготовлению по старой версии.', 'учёт выдачи копий и абонентов'] ] },
+    { t: 'Как часто делают по неактуальной версии документа?', o: [
+      ['Практически никогда', 0, { inc: 0 }],
+      ['1–2 раза в год', 1, { inc: 1.5 }, 'Случаи изготовления по неактуальной версии — брак, переделки, срыв сроков.', 'порядок изменений с заменой копий'],
+      ['Несколько раз в год и чаще', 3, { inc: 5 }, 'Изготовление по неактуальной версии повторяется — это регулярные потери на браке и переделках.', 'порядок изменений с заменой копий'],
+      ['Не знаем — такое не отслеживается', 2, { inc: 3 }, 'Изготовление по неактуальной версии не отслеживается — потери скрыты в браке и переделках.', 'учёт случаев и порядок изменений'] ] },
+    { t: 'Как вносятся изменения в КД?', o: [
+      ['Извещением, с рассылкой и заменой копий', 0],
+      ['Извещения есть, но копии в цеху меняют не всегда', 2, { inc: 1 }, 'Извещения выпускают, но копии не заменяют — в цеху работают по старым листам.', 'учёт абонентов и контроль замены копий'],
+      ['Правят файл без извещения', 3, { inc: 2, hp: 0.5 }, 'Изменения без извещений: невозможно понять, что и когда поменялось.', 'порядок внесения изменений по ГОСТ Р 2.503'] ] },
+    { t: 'Как присваиваются обозначения?', o: [
+      ['По классификатору, с учётом в журнале или системе', 0],
+      ['По своим правилам, бывают дубли', 1, { hk: 0.3 }, 'Дубли обозначений: путаница в составе изделий и при закупках.', 'правила обозначений и единый учёт'],
+      ['Кто как придумал', 2, { hk: 0.5 }, 'Обозначения без правил: документы и изделия трудно найти и не перепутать.', 'правила обозначений и единый учёт'] ] },
+    { t: 'Есть ли нормоконтроль?', o: [
+      ['Есть, по стандарту предприятия', 0],
+      ['Формальный или выборочный', 1, { hk: 0.5, inc: 0.5 }, 'Нормоконтроль формальный: часть ошибок доходит до производства.', 'нормоконтроль по СТП, автоматические проверки'],
+      ['Нет', 2, { hk: 1, inc: 1 }, 'Нормоконтроля нет: ошибки в документах находят на производстве.', 'нормоконтроль по СТП, автоматические проверки'] ] },
+    { t: 'Как собирают ВП, спецификации и ведомости для закупок и сертификации?', o: [
+      ['Формируются из системы автоматически', 0],
+      ['Вручную в Excel, сверяют глазами', 2, { hk: 1.5 }, 'Ведомости собирают вручную — это часы работы и расхождения с КД.', 'генерация ведомостей из спецификаций или учётной системы'],
+      ['Каждый раз заново, и они расходятся с КД', 3, { hk: 2.5, hp: 1 }, 'Ведомости собирают заново и они расходятся с КД — ошибки всплывают при закупках и приёмке.', 'генерация ведомостей из спецификаций или учётной системы'] ] },
+    { t: 'Если ключевой конструктор или архивариус уйдёт завтра…', o: [
+      ['Работа продолжится — порядок описан', 0],
+      ['Месяц-два будет тяжело', 2, null, 'Порядок держится на людях: отпуск или уход сотрудника замедлит сопровождение изделий.', 'регламенты и распределение ролей'],
+      ['Часть изделий никто не сможет сопровождать', 3, null, 'Критическая зависимость от одного-двух сотрудников.', 'регламенты, роли и перенос знаний в документы'] ] },
+    { t: 'Совпадает ли состав изделия в КД и в 1С или ERP?', o: [
+      ['Совпадает, сверяется', 0],
+      ['Расходится, правят по факту', 2, { hp: 1, inc: 0.5 }, 'Состав в КД и в учётной системе расходится: ошибки в закупках и комплектации.', 'сверка состава изделия КД с учётной системой'],
+      ['Состав изделий в учётной системе не ведётся', 2, { hp: 1.5 }, 'Состав изделия не ведётся в учёте — закупки и комплектацию считают вручную.', 'передача состава из КД в учётную систему'] ] },
+    { t: 'Сколько проходит от решения об изменении до новых документов в цеху?', o: [
+      ['Несколько дней', 0],
+      ['1–2 недели', 1, { hk: 0.5 }, 'Изменение идёт неделями — всё это время делают по старой версии.', 'упрощение маршрута изменений'],
+      ['Месяц и больше', 2, { hk: 1, inc: 0.5 }, 'Изменение идёт месяц и дольше — производство работает по устаревшим документам.', 'упрощение маршрута изменений'] ] }
+  ];
+  var LV = [
+    { n: 'Уровень 0 — хаос', d: 'Документы не учтены и ищутся по людям. Риск изготовления по неактуальной версии высокий, потери скрыты в браке и рабочем времени.', o: 'Начать с аудита и наладки основы: единый архив, учёт выдачи копий, порядок внесения изменений. Первые результаты — за 1–2 месяца.' },
+    { n: 'Уровень 1 — порядок держится на людях', d: 'Архив есть, но правила не закреплены: изменения, копии и ведомости зависят от конкретных сотрудников.', o: 'Аудит и регламенты: порядок изменений и учёта копий, нормоконтроль по СТП. Затем — автоматизация ведомостей и проверок.' },
+    { n: 'Уровень 2 — отлажено, но есть узкие места', d: 'Основа работает, а время теряется на ручных ведомостях, сверках и долгих изменениях.', o: 'Точечно: автоматические проверки, генерация ведомостей, сверка КД с учётной системой — инструменты под ваши формы.' },
+    { n: 'Уровень 3 — порядок', d: 'Документооборот КД устроен хорошо. Остаётся убирать рутину.', o: 'Если хочется сэкономить время конструкторов — инструменты под ваши формы и проверки по вашему СТП.' }
+  ];
+  var MINA = 5;
+  var $ = function (id) { return document.getElementById(id); }, ans = {};
+  var box = $('qzQ');
+  Q.forEach(function (q, i) {
+    var fs = document.createElement('fieldset'); fs.className = 'qz-q';
+    var lg = document.createElement('legend'); lg.textContent = (i + 1) + '. ' + q.t; fs.appendChild(lg);
+    q.o.forEach(function (o, j) {
+      var lb = document.createElement('label'), r = document.createElement('input');
+      r.type = 'radio'; r.name = 'q' + i; r.value = j;
+      r.addEventListener('change', function () {
+        ans[i] = j;
+        fs.querySelectorAll('label').forEach(function (l) { l.classList.toggle('sel', l.contains(r)); });
+        upd();
+      });
+      lb.appendChild(r); lb.appendChild(document.createTextNode(o[0])); fs.appendChild(lb);
+    });
+    box.appendChild(fs);
+  });
+  function upd() { var a = Object.keys(ans).length, n = Q.length - a; $('qzGo').disabled = a < MINA; $('qzLeft').textContent = a < MINA ? 'Ответьте хотя бы на ' + MINA + ' вопросов — пропускать можно любые' : n ? 'Без ответа: ' + n + ' — результат будет приблизительным' : ''; if (!$('qzRes').hidden) show(); }
+  ['nK', 'nP', 'cS', 'cB'].forEach(function (id) { $(id).addEventListener('input', function () { if (!$('qzRes').hidden) show(); }); });
+  upd();
+  var DEF = { nK: 5, nP: 15, cS: 80000 };
+  function v(id) { var x = parseFloat($(id).value); return isFinite(x) && x >= 0 && $(id).value !== '' ? x : (DEF[id] != null ? DEF[id] : parseFloat($(id).value) || 0); }
+  function rub(x) { return Math.round(x / 1000) * 1000 > 0 ? (Math.round(x / 1000) * 1000).toLocaleString('ru-RU') + ' ₽' : '0 ₽'; }
+  var last = '';
+  function show() {
+    var pts = 0, hk = 0, hp = 0, inc = 0, risks = [], fixes = [];
+    var na = 0;
+    Q.forEach(function (q, i) {
+      if (ans[i] == null) { na++; return; }
+      var o = q.o[ans[i]], e = o[2] || {};
+      pts += o[1]; hk += (e.hk || 0) * 0.7; hp += (e.hp || 0) * 0.5; inc += e.inc || 0;
+      if (o[3]) risks.push([o[1], o[3], o[4]]);
+    });
+    if (na) pts = pts * Q.length / (Q.length - na);
+    var lvl = pts <= 3 ? 3 : pts <= 9 ? 2 : pts <= 17 ? 1 : 0;
+    if ((ans[0] === 2 || ans[1] === 2) && lvl > 0) lvl = 0;
+    var defs = ['nK', 'nP', 'cS'].filter(function (id) { return $(id).value === ''; }).length;
+    var W = 46, cH = v('cS') / 0.87 * 1.3 / 165, tK = hk * v('nK') * W * cH, tP = hp * v('nP') * W * cH, tB = inc * v('cB'), tot = tK + tP + tB, L = LV[3 - (3 - lvl)];
+    risks.sort(function (a, b) { return b[0] - a[0]; });
+    risks.forEach(function (r) { if (fixes.indexOf(r[2]) < 0 && fixes.length < 5) fixes.push(r[2]); });
+    var h = '<h2>Результат</h2><p><span class="qz-lvl">' + L.n + '</span></p><p>' + L.d + '</p>';
+    h += '<p class="muted" style="margin-bottom:0">Примерная цена проблем в год:</p><div class="qz-sum">' + rub(tot) + '</div>';
+    h += '<table class="qz-tbl"><tr><td>Время конструкторов на поиск, уточнения и ручные ведомости — ' + fmtH(hk) + ' ч в неделю на человека</td><td>' + rub(tK) + '</td></tr>';
+    h += '<tr><td>Время производства, снабжения и ОТК на поиск документов и сверки — ' + fmtH(hp) + ' ч в неделю на человека</td><td>' + rub(tP) + '</td></tr>';
+    h += '<tr><td>Брак и переделки по неактуальной или ошибочной документации — около ' + fmtH(inc) + ' случаев в год</td><td>' + rub(tB) + '</td></tr></table>';
+    h += '<p class="muted" style="font-size:14px">Оценка ориентировочная: часы и число случаев взяты по типичным значениям для каждого ответа с запасом в меньшую сторону, 46 рабочих недель в год, час работы — зарплата с НДФЛ и взносами (около 1,5 от суммы на руки), делённая на 165 часов в месяц. Цена переделки — 30 тыс. ₽ за деталь, 150 тыс. ₽ за узел, 500 тыс. ₽ за изделие или партию с учётом материалов, работы и сдвига сроков. Риск ухода ключевых сотрудников в сумму не входит. Поправьте цифры о предприятии выше — сумма пересчитается.' + (na ? ' Без ответа осталось вопросов: ' + na + ' — по ним потери не учтены, так что сумма может быть выше.' : '') + (defs ? ' Для незаполненных цифр о предприятии взяты значения по умолчанию: 5 конструкторов, 15 сотрудников, зарплата 80 000 ₽.' : '') + '</p>';
+    if (risks.length) h += '<h3>Главные риски</h3><ul class="qz-risk">' + risks.slice(0, 5).map(function (r) { return '<li>' + r[1] + '</li>'; }).join('') + '</ul>';
+    h += '<h3>Что предлагаю</h3><p>' + L.o + (lvl < 3 ? ' Как выглядит результат аудита — <a href="obrazec-otcheta-audita.html">образец отчёта</a>.' : '') + '</p>';
+    if (fixes.length) h += '<p>В первую очередь: ' + fixes.slice(0, 4).join('; ') + '.</p>';
+    h += '<div class="qz-bar"><a class="btn" href="svyaz.html">Обсудить результат</a><button type="button" id="qzPdf">Скачать отчёт для руководства (PDF)</button><button type="button" id="qzCopy">Скопировать результат</button><span class="muted" id="qzCp"></span></div>';
+    $('qzRes').innerHTML = h; $('qzRes').hidden = false;
+    last = 'Тест «Уровень документооборота КД» (eskdkit.ru)\n' + L.n + '\nОценка потерь в год: ' + rub(tot) + ' (конструкторов ' + v('nK') + ', сотрудников с КД ' + v('nP') + ')\n' +
+      Q.map(function (q, i) { return (i + 1) + '. ' + q.t + ' — ' + (ans[i] == null ? 'без ответа' : q.o[ans[i]][0]); }).join('\n');
+    REP = { L: L, lvl: lvl, tot: tot, tK: tK, tP: tP, tB: tB, hk: hk, hp: hp, inc: inc, na: na, defs: defs, risks: risks.slice(0, 6).map(function (r) { return r[1]; }), fixes: fixes,
+      nK: v('nK'), nP: v('nP'), cS: v('cS'), cB: $('cB').options[$('cB').selectedIndex].text,
+      qa: Q.map(function (q, i) { return [q.t, ans[i] == null ? 'без ответа' : q.o[ans[i]][0]]; }) };
+    $('qzPdf').addEventListener('click', makePdf);
+    $('qzCopy').addEventListener('click', function () {
+      var done = function () { $('qzCp').textContent = 'Скопировано — вставьте в сообщение.'; };
+      if (navigator.clipboard) navigator.clipboard.writeText(last).then(done, function () { fallback(); done(); }); else { fallback(); done(); }
+    });
+  }
+  function fallback() { var t = document.createElement('textarea'); t.value = last; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); }
+  /* ---------- отчёт PDF: библиотеки грузятся только по кнопке ---------- */
+  var REP = null;
+  function load(src) { return new Promise(function (ok, err) { var e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = function () { err(new Error('не загрузилась ' + src)); }; document.head.appendChild(e); }); }
+  async function libs() { if (window.PDFLib && window.fontkit && window.FONT_REG) return; for (var i = 0; i < QZ_LIBS.length; i++) await load(QZ_LIBS[i]); }
+  function rubT(x) { var r = Math.round(x / 1000) * 1000; return (r > 0 ? r.toLocaleString('ru-RU') : '0').replace(/\u00a0|\u202f/g, ' ') + ' руб.'; }
+  async function makePdf() {
+    var btn = $('qzPdf'), t0 = btn.textContent; btn.disabled = true; btn.textContent = 'Готовлю…';
+    try {
+      await libs();
+      var P = PDFLib, doc = await P.PDFDocument.create(); doc.registerFontkit(fontkit);
+      var raw = atob(FONT_REG), fb = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) fb[i] = raw.charCodeAt(i);
+      var F = await doc.embedFont(fb, { subset: true });
+      var ink = P.rgb(0.1, 0.11, 0.13), mut = P.rgb(0.42, 0.45, 0.5), acc = P.rgb(0.16, 0.36, 0.62), line = P.rgb(0.82, 0.84, 0.87);
+      var W = 595.28, H = 841.89, M = 56, CW = W - 2 * M, pg, y, pno = 0;
+      function clean(t) { return String(t).replace(/₽/g, 'руб.').replace(/[\u00a0\u202f]/g, ' '); }
+      function wrap(t, size, w) {
+        var out = [], cur = '';
+        clean(t).split(/\s+/).forEach(function (wd) { var n = cur ? cur + ' ' + wd : wd; if (F.widthOfTextAtSize(n, size) > w && cur) { out.push(cur); cur = wd; } else cur = n; });
+        if (cur) out.push(cur); return out;
+      }
+      function page() {
+        pg = doc.addPage([W, H]); pno++; y = H - M;
+        pg.drawText('eskdkit.ru · самопроверка документооборота КД', { x: M, y: 28, size: 8, font: F, color: mut });
+        pg.drawText(String(pno), { x: W - M - 6, y: 28, size: 8, font: F, color: mut });
+      }
+      function need(h) { if (y - h < 50) page(); }
+      function para(t, size, o) {
+        o = o || {}; var lh = size * 1.38, x = M + (o.indent || 0), ls = wrap(t, size, CW - (o.indent || 0) - (o.right || 0));
+        ls.forEach(function (l, k) { need(lh); if (o.bullet && k === 0) pg.drawText('•', { x: x - 11, y: y - size, size: size, font: F, color: o.color || ink }); pg.drawText(l, { x: x, y: y - size, size: size, font: F, color: o.color || ink }); y -= lh; });
+        y -= o.after != null ? o.after : size * 0.5;
+      }
+      function head(t) { need(40); y -= 8; para(t, 13, { color: acc, after: 4 }); }
+      function row(a, b, size, bold) {
+        var la = wrap(a, size, CW - 120), lh = size * 1.38; need(la.length * lh + 6);
+        pg.drawLine({ start: { x: M, y: y }, end: { x: W - M, y: y }, thickness: 0.5, color: line }); y -= 4;
+        la.forEach(function (l, k) { pg.drawText(l, { x: M, y: y - size, size: size, font: F, color: ink }); if (k === 0) { var bw = F.widthOfTextAtSize(clean(b), size + (bold ? 1 : 0)); pg.drawText(clean(b), { x: W - M - bw, y: y - size, size: size + (bold ? 1 : 0), font: F, color: ink }); } y -= lh; });
+        y -= 2;
+      }
+      var R = REP, org = $('org').value.trim(), d = new Date();
+      page();
+      para('Документооборот конструкторской документации', 18, { after: 2 });
+      para('Результат самопроверки' + (org ? ' — ' + org : ''), 12, { color: mut, after: 2 });
+      para('Дата: ' + d.toLocaleDateString('ru-RU') + '. Конструкторов: ' + R.nK + ', сотрудников производства, снабжения и ОТК, работающих с КД: ' + R.nP + '.', 9, { color: mut, after: 14 });
+      // плашка уровня
+      need(70);
+      pg.drawRectangle({ x: M, y: y - 62, width: CW, height: 62, color: P.rgb(0.93, 0.95, 0.98), borderColor: acc, borderWidth: 0.8 });
+      pg.drawText(clean(R.L.n), { x: M + 12, y: y - 22, size: 13, font: F, color: acc });
+      pg.drawText('Оценка потерь в год:', { x: M + 12, y: y - 46, size: 10, font: F, color: mut });
+      pg.drawText(rubT(R.tot), { x: M + 120, y: y - 49, size: 17, font: F, color: ink });
+      y -= 74;
+      para(R.L.d, 10.5, { after: 8 });
+      head('Из чего складывается оценка');
+      row('Время конструкторов на поиск документов, уточнения и ручные ведомости — ' + fmtH(R.hk) + ' ч в неделю на человека', rubT(R.tK), 9.5);
+      row('Время производства, снабжения и ОТК на поиск документов и сверки — ' + fmtH(R.hp) + ' ч в неделю на человека', rubT(R.tP), 9.5);
+      row('Брак и переделки по неактуальной или ошибочной документации — около ' + fmtH(R.inc) + ' случаев в год (' + R.cB.toLowerCase() + ')', rubT(R.tB), 9.5);
+      row('Итого в год', rubT(R.tot), 9.5, true);
+      y -= 4;
+      para('Оценка ориентировочная, с запасом в меньшую сторону: 46 рабочих недель в год, час работы — средняя зарплата ' + rubT(R.cS) + ' на руки с НДФЛ и взносами, делённая на 165 часов. Риск ухода ключевых сотрудников в сумму не входит.' + (R.na ? ' Без ответа осталось вопросов: ' + R.na + ' — по ним потери не учтены.' : ''), 8.5, { color: mut, after: 6 });
+      if (R.risks.length) { head('Главные риски'); R.risks.forEach(function (r) { para(r, 10, { indent: 12, bullet: true, after: 3 }); }); }
+      head('Что сделать в первую очередь');
+      if (R.fixes.length) R.fixes.forEach(function (f, k) { para((k + 1) + '. ' + f.charAt(0).toUpperCase() + f.slice(1) + '.', 10, { indent: 0, after: 3 }); });
+      para(R.L.o, 10, { after: 6 });
+      head('Ответы');
+      R.qa.forEach(function (q, k) { para((k + 1) + '. ' + q[0], 9, { after: 0 }); para(q[1], 9, { indent: 14, color: mut, after: 4 }); });
+      head('Что дальше');
+      para('Экспресс-аудит дистанционно — от 80 000 руб., 1–2 недели: встреча с руководителем, общая встреча с исполнителями, финальная презентация; анкета, разбор обезличенных документов, отчёт с планом по шагам. Аудит с выездом — от 150 000 руб. Наладка — от 100 000 руб. за этап. Первая консультация бесплатно.', 10, { after: 4 });
+      para('eskdkit.ru/poryadok-v-kd.html · eskdkit.ru/svyaz.html', 10, { color: acc, after: 0 });
+      doc.setTitle('Документооборот КД — результат самопроверки'); doc.setProducer('eskdkit.ru'); doc.setCreator('eskdkit.ru');
+      var bytes = await doc.save(), a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      a.download = 'Документооборот КД — результат самопроверки' + (org ? ' — ' + org.replace(/[\\/:*?"<>|]/g, '') : '') + '.pdf';
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      btn.textContent = t0;
+    } catch (e) { btn.textContent = 'Не получилось: ' + (e && e.message ? e.message : e); setTimeout(function () { btn.textContent = t0; }, 5000); }
+    btn.disabled = false;
+  }
+  function fmtH(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
+  $('qzGo').addEventListener('click', function () { show(); $('qzRes').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+})();
+</script>

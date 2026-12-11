@@ -49,6 +49,10 @@ const NAV = [
 const LOGO = '<svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M2 22h28M14 22v8M22 22v8" stroke="currentColor" stroke-width="2"/></svg>';
 
 const SERVICES = [
+  { page: 'poryadok-v-kd.html', short: 'Порядок в КД: тест и аудит', custom: true,
+    title: 'Как навести порядок в конструкторской документации на предприятии — тест, аудит и наладка документооборота КД',
+    desc: 'Тест за 3 минуты: уровень документооборота КД на предприятии и цена хаоса в рублях — поиск документов, изготовление по старым чертежам, ручные ведомости. Аудит и наладка: архив, учёт копий, изменения, нормоконтроль.',
+    lead: 'КД на компьютерах конструкторов, производство ищет документы само, делают по старым чертежам? Тест покажет уровень документооборота и цену проблем в рублях, аудит — что исправить в первую очередь.' },
   { page: 'avtomatizaciya-normokontrolya.html', short: 'Нормоконтроль по стандарту предприятия',
     title: 'Автоматизация нормоконтроля по стандарту предприятия — проверка КД по СТО на заказ',
     desc: 'Разработка инструмента автоматической проверки конструкторской документации по стандарту предприятия: правила СТО, формы основной надписи, обозначения по классификатору, состав комплекта. Работает в браузере без сервера — подходит для закрытых контуров.',
@@ -323,6 +327,10 @@ var h=location.hash.slice(1);bs.forEach(function(b){if(b.dataset.role===h)b.clic
 
 // История изменений: новые записи — сверху. Пишем, что стало возможно, а не как устроено внутри.
 const CHANGES = [
+  { date: '11.12.2026', items: [
+    ['poryadok-v-kd.html', 'Тест «Уровень документооборота КД»', 'десять вопросов о хранении КД, изменениях, нормоконтроле и ведомостях — в конце уровень документооборота, примерная цена проблем в рублях в год, что исправить в первую очередь и отчёт для руководства в PDF. Ответы никуда не отправляются.'],
+    ['obrazec-otcheta-audita.html', 'Образец отчёта аудита документооборота КД', 'как выглядит результат экспресс-аудита: что проверяется, найденные проблемы и риски, план наладки по этапам и ожидаемый эффект — на примере вымышленного предприятия.']
+  ] },
   { date: '04.12.2026', items: [
     ['vedomost-specifikacij.html', 'Ведомость спецификаций ВС — новый инструмент', 'ведомость спецификаций по ГОСТ Р 2.106-2019 (форма 3 и 3а, А4) из спецификаций изделия в PDF или Excel: спецификация изделия, сборочных единиц и комплектов, графы «Куда входит» с количеством в каждой спецификации, общее количество на изделие с итоговой чертой, ссылки на ВС составных частей. Групповые спецификации — по исполнениям. Результат в PDF и Excel.']
   ] },
@@ -909,7 +917,7 @@ ${ABOUT_ME}
 <p style="margin-top:22px"><a class="btn" href="svyaz.html">Обсудить задачу</a></p>
 `);
 
-SERVICES.forEach(v => {
+SERVICES.filter(v => !v.custom).forEach(v => {
   page(v.page, v.title, v.desc, `
 <h1>${esc(v.h1)}</h1>
 <p class="lead">${esc(v.lead)}</p>
@@ -928,6 +936,20 @@ ${ABOUT_ME}
 <p style="margin-top:22px"><a class="btn" href="svyaz.html">Обсудить задачу</a> &nbsp; <a href="sotrudnichestvo.html">Все услуги</a></p>
 `);
 });
+
+{ const v = SERVICES[0];
+  const libsHtml = externalize(inj('<script>/*__PDFLIB__*/</script>\n<script>/*__FONTKIT__*/</script>\n<script>var FONT_REG = \'/*__FONT_REG__*/\', FONT_IT = \'/*__FONT_IT__*/\';</script>'));
+  const libs = [...libsHtml.matchAll(/src="(lib-[0-9a-f]+\.js)"/g)].map(m => m[1]);
+  if (libs.length !== 3) throw new Error('poryadok: библиотеки PDF не вынесены');
+  page(v.page, v.title, v.desc, R('site/poryadok.html').replace('<!--QZLIBS-->', '<script>var QZ_LIBS = ' + JSON.stringify(libs) + ';</script>') + `
+${ABOUT_ME}
+<p style="margin-top:22px"><a class="btn" href="svyaz.html">Обсудить задачу</a> &nbsp; <a href="sotrudnichestvo.html">Все услуги</a></p>
+`); }
+
+page('obrazec-otcheta-audita.html',
+  'Аудит конструкторской документации: образец отчёта об аудите документооборота КД',
+  'Пример отчёта экспресс-аудита документооборота КД на предприятии: что проверяется, найденные проблемы и риски, план наладки по этапам, ожидаемый эффект и оценка потерь в рублях.',
+  R('site/obrazec.html'));
 
 const formBlock = CFG.formUrl
   ? `<p><a class="btn" href="${CFG.formUrl}" target="_blank" rel="noopener">Открыть форму обратной связи</a></p>
@@ -1133,6 +1155,7 @@ ${r.tools.map(h => CARDS[h]).join('\n')}
 });
 urls.push(...ROLES.map(r => r.page));
 urls.push(...SERVICES.map(v => v.page));
+urls.push('obrazec-otcheta-audita.html');
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(u => '  <url><loc>https://' + CFG.domain + '/' + u + '</loc></url>').join('\n') + '\n</urlset>\n');
 console.log('Готово:', fs.readdirSync(OUT).join(', '));
