@@ -29,7 +29,7 @@
   }
 
   /* ---------- Наименование и документ на поставку ---------- */
-  var DOCRE = /\s+((?:ГОСТ\s?Р?\s?(?:ИСО|МЭК|IEC|ISO)?\s?[\d.]+[-–]\d{2,4})|(?:ОСТ\s?[\d.]+[-–]\d{2,4})|(?:[А-ЯЁA-Z]{2,4}\d?\.\d{3,6}\.\d{3}(?:-\d{2,3})?\s?ТУ)|(?:ТУ\s?[\d.\-–]+(?:-\d{2,4})?)|(?:[\d.]+[-–][\d\-–]+\s?ТУ))$/;
+  var DOCRE = /\s+((?:ГОСТ\s?Р?\s?(?:ИСО|МЭК|IEC|ISO)?\s?[\d.]+(?:[-–]\d{2,4})?)|(?:ОСТ\s?[\d.]+[-–]\d{2,4})|(?:[А-ЯЁA-Z]{2,4}\d?\.\d{3,6}\.\d{3}(?:-\d{2,3})?\s?ТУ)|(?:ТУ\s?[\d.\-–]+(?:-\d{2,4})?)|(?:[\d.]+[-–][\d\-–]+\s?ТУ))$/;
   function splitDoc(name) {
     var s = str(name), m = DOCRE.exec(s);
     return m ? { name: s.slice(0, m.index).trim(), doc: m[1].replace(/\s+/g, ' ') } : { name: s, doc: '' };
@@ -81,6 +81,8 @@
   function build(specs, rootBase, opt) {
     opt = opt || {};
     var warn = [], by = {};
+    var G = root.GRP || (typeof require !== 'undefined' ? require('./grpspec.js') : null);
+    if (G && G.applyHeads) specs = specs.map(function (s) { return s.items ? Object.assign({}, s, { items: G.applyHeads(s.items.map(function (it) { return Object.assign({}, it); })) }) : s; });
     specs.forEach(function (s) { if (s.base) { if (by[s.base]) warn.push({ sev: 'warn', msg: 'Спецификация ' + s.base + ' загружена дважды (' + by[s.base].file + ', ' + s.file + '). Учтена первая.' }); else by[s.base] = s; } });
     var rootSpec = by[rootBase];
     if (!rootSpec) return { error: 'Не найдена спецификация изделия ' + rootBase + '.', warnings: warn };

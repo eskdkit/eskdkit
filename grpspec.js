@@ -136,11 +136,15 @@
         } else if (gap < 9 || open === null) {
           // начало многострочной записи без позиции (количество — на последней строке)
           if (nameS || label) newRow(); else if (open) open.note = str(open.note + ' ' + noteS);
+        } else if (HEAD_SECT[section] && /^[А-ЯЁA-Z][а-яёa-z]/.test(nameS)) {
+          // заголовок с общей частью наименования после пустой строки или вверху листа («Шайбы ГОСТ 6402-70»)
+          newRow();
         }
         lastY = ln.y;
       });
     });
     if (!L0) return null;
+    rows = applyHeads(rows, function (r) { return r.awaitQty ? '' : 'q'; });
     rows = rows.filter(function (r) { return !(r.awaitQty && !r.base && !r.pos); });
     rows.forEach(function (r) { if (r.awaitQty && r.section !== 'Документация') warns.push({ sev: 'warn', msg: 'Строка «' + (r.desig || r.name) + '» (лист ' + r.page + '): не найдено количество.' }); delete r.awaitQty; delete r.late; });
     base = base || opt.base || '';
@@ -161,6 +165,51 @@
     });
   }
 
-  var api = { parse: parse, toSpecs: toSpecs, tokens: tokens, layout: layout, VERSION: '0.1' };
+
+  /* ---------- Общая часть наименования, записанная заголовком (ГОСТ Р 2.106, п. 4.2.16: «Винты ГОСТ 17473-80», ниже — «А2.М3х8.096») ---------- */
+  var HEAD_SECT = { 'Стандартные изделия': 1, 'Прочие изделия': 1, 'Материалы': 1 };
+  // мн. число → ед. число и род (m, f, n)
+  var NOUNS = { 'винты': ['Винт', 'm'], 'болты': ['Болт', 'm'], 'гайки': ['Гайка', 'f'], 'шайбы': ['Шайба', 'f'], 'шпильки': ['Шпилька', 'f'], 'шурупы': ['Шуруп', 'm'],
+    'заклепки': ['Заклепка', 'f'], 'заклёпки': ['Заклёпка', 'f'], 'штифты': ['Штифт', 'm'], 'шплинты': ['Шплинт', 'm'], 'кольца': ['Кольцо', 'n'], 'шпонки': ['Шпонка', 'f'],
+    'дюбели': ['Дюбель', 'm'], 'хомуты': ['Хомут', 'm'], 'стойки': ['Стойка', 'f'], 'втулки': ['Втулка', 'f'], 'вставки': ['Вставка', 'f'], 'подшипники': ['Подшипник', 'm'],
+    'манжеты': ['Манжета', 'f'], 'пружины': ['Пружина', 'f'], 'скобы': ['Скоба', 'f'], 'наконечники': ['Наконечник', 'm'], 'резисторы': ['Резистор', 'm'],
+    'конденсаторы': ['Конденсатор', 'm'], 'диоды': ['Диод', 'm'], 'стяжки': ['Стяжка', 'f'], 'клеммы': ['Клемма', 'f'], 'заглушки': ['Заглушка', 'f'], 'пробки': ['Пробка', 'f'],
+    'масленки': ['Масленка', 'f'], 'ниппели': ['Ниппель', 'm'], 'штуцеры': ['Штуцер', 'm'], 'уплотнители': ['Уплотнитель', 'm'], 'прокладки': ['Прокладка', 'f'] };
+  function adj(w, g) {
+    var m = /^(.*?)([кгх]ие|ие|ые)$/i.exec(w); if (!m) return w;
+    var st = m[1], e = m[2].toLowerCase();
+    if (e === 'ие' || /[кгх]ие/.test(e)) { st = e.length === 3 ? st + e[0] : st; return st + (g === 'f' ? 'ая' : g === 'n' ? 'ое' : 'ий'); }
+    return st + (g === 'f' ? 'ая' : g === 'n' ? 'ое' : 'ый');
+  }
+  var HDOC = /\s((?:ГОСТ|ОСТ|РСТ|СТО|СТП|ТУ|DIN|ISO)(?=\s|\d|$).*)$/;
+  // «Гайки шестигранные нормальные ГОСТ ISO 4032» + «М3-8-А2К» → «Гайка шестигранная нормальная М3-8-А2К ГОСТ ISO 4032»
+  function headJoin(head, part) {
+    head = str(head); part = str(part);
+    var m = HDOC.exec(' ' + head), words = (m ? (' ' + head).slice(0, m.index) : head).trim(), doc = m ? m[1] : '';
+    var ws = words.split(' '), n = NOUNS[low(ws[0])];
+    if (n) ws = [n[0]].concat(ws.slice(1).map(function (w) { return /^[а-яё-]+$/.test(w) ? adj(w, n[1]) : w; }));
+    return [ws.join(' '), part, doc].filter(Boolean).join(' ');
+  }
+  function isHeadRow(r, qty) { return HEAD_SECT[r.section] && !r.base && !r.pos && !qty && /^[А-ЯЁA-Z][а-яёa-z]/.test(str(r.name)); }
+  function standalone(name) { return /^[А-ЯЁA-Z][а-яёa-z]{2,}/.test(str(name)); }
+  // items: [{section, base, pos, name, qty, note}] — заголовки удаляются, их текст добавляется к позициям ниже
+  function applyHeads(items, qtyOf) {
+    qtyOf = qtyOf || function (r) { return str(r.qty); };
+    var head = null, out = [];
+    items.forEach(function (r) {
+      if (head && r.section !== head.section) head = null;
+      if (isHeadRow(r, qtyOf(r))) { head = r; r._head = true; out.push(r); return; }
+      if (head && !r.base && !standalone(r.name)) {
+        r.name = headJoin(head.name, r.name);
+        if (head.note && !r.note) r.note = head.note;
+        head._used = true;
+      } else if (head) head = null;
+      out.push(r);
+    });
+    // заголовок, под которым не нашлось ни одной позиции, остаётся как есть (например, строка без количества)
+    return out.filter(function (r) { var drop = r._head && r._used; delete r._head; delete r._used; return !drop; });
+  }
+
+  var api = { parse: parse, applyHeads: applyHeads, headJoin: headJoin, toSpecs: toSpecs, tokens: tokens, layout: layout, VERSION: '0.1' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.GRP = api;
 })(typeof window !== 'undefined' ? window : globalThis);
