@@ -231,17 +231,19 @@
       var cells = left.slice();
       if (q.length) cells.push(q.join(' '));
       if (n.length) cells.push(n.join(' '));
-      return { t: cells.join('   '), x0: rs[0].x0, nameS: nameS, k: k, hasQ: q.length > 0, geo: true };
+      return { t: cells.join('   '), x0: rs[0].x0, nameS: nameS, noteS: noteS, k: k, hasQ: q.length > 0, geo: true };
     });
   }
 
   function parseSpec(doc, own) {
     var items = [], section = '', kitSub = '', varB = false, exec = '', secNorm = SPEC_SECTIONS.map(norm);
     var NONSTD = /^[А-ЯЁA-Z]{1,4}\d{0,3}\.\d{2,6}(?:\.\d{2,6}){1,3}(?:-\d{2,3})?$/;
-    doc.pages.forEach(function (p) { var stop = false; specLines(p).forEach(function (L) {
+    var HSEC = ['Стандартные изделия', 'Прочие изделия', 'Материалы', 'Комплекты'];
+    doc.pages.forEach(function (p) { var stop = false, foot = false; specLines(p).forEach(function (L) {
       var line = L.t;
       if (stop) return;
-      if (/^\*{1,3}\s?[А-ЯЁа-яёA-Za-z]/.test(line)) { stop = true; return; } // сноски под таблицей
+      // сноска («* Код …»): сама строка пропускается, дальше на листе принимаются только заголовки разделов и строки с позицией или обозначением
+      if (/^\*{1,3}\s?[А-ЯЁа-яёA-Za-z]/.test(line)) { foot = true; return; }
       if (/^Изм\.|Разраб|Лит\.\s+(Масса|Лист)/.test(line)) { stop = true; return; }
       var cells = line.split(/\s{3,}/);
       if (cells.length === 1) { var si = secNorm.indexOf(norm(cells[0])); if (si >= 0) { section = SPEC_SECTIONS[si]; kitSub = ''; return; } }
@@ -255,8 +257,11 @@
       var k = -1, d = null;
       for (var i = 0; i < cells.length && k < 0; i++) { d = parseDesig(cells[i]); if (d) k = i; }
       if (k < 0 && kitSub) { for (var j0 = 0; j0 < cells.length; j0++) if (NONSTD.test(cells[j0])) { d = { base: cells[j0], code: '', nonstd: true, index: 0 }; k = j0; break; } }
+      if (foot && k < 0 && !/^((А\d|A\d|БЧ)\s+)?\d{1,3}\s/.test(line)) return;
       var prevIt = items.length ? items[items.length - 1] : null;
       var inName = L.geo && L.x0 >= L.nameS - 2 * L.k;
+      // обозначение одной строкой в графе «Примечание» (например, «Доп. зам.» и номер на следующей строке) — продолжение примечания
+      if (k >= 0 && cells.length === 1 && L.geo && L.noteS && L.x0 >= L.noteS - 2 * L.k && prevIt && prevIt.page === p.num) { prevIt.note = (prevIt.note ? prevIt.note + ' ' : '') + cells[0]; return; }
       if (L.geo && k < 0 && !inName && prevIt && !/^((А\d|A\d|БЧ)\s+)?\d{1,3}\s/.test(line)) return; // текст вне граф (сноски)
       // многострочная запись без позиции: количество стоит на последней строке
       if (k < 0 && inName && prevIt && prevIt.page === p.num && !prevIt.qty && !prevIt.multi && prevIt.section === section &&
@@ -268,9 +273,21 @@
         if (rr.length) prevIt.note = (prevIt.note ? prevIt.note + ' ' : '') + rr.join(' ');
         return;
       }
+      // заголовок с общей частью наименования: «Винты ГОСТ 17473-80», ниже — позиции «А2.М3х8.096» (ГОСТ Р 2.106)
+      if (k < 0 && inName && HSEC.indexOf(section) >= 0 && /^[А-ЯЁA-Z][а-яёa-z]+/.test(cells[0]) && /(^|\s)(ГОСТ|ОСТ|ТУ|DIN|ISO)(\s|$)/.test(cells[0]) && !/^((А\d|A\d|БЧ)\s+)?\d{1,3}\s/.test(line)) {
+        items.push({ section: section, pos: null, format: '', base: '', code: '', name: cells[0], page: p.num, qty: '', note: cells.slice(1).join(' '), multi: false, kit: kitSub, exec: exec, head: true });
+        return;
+      }
       if (k < 0 && items.length && (/^[а-яё]/.test(cells[0]) || (/^(ГОСТ|ОСТ|ТУ\s|[А-ЯЁ]{4}\.\d{6}\.\d{3}\s?ТУ|[\d.\-]+\s?ТУ$)/.test(cells[0]) && cells.length <= 2 && ['Стандартные изделия', 'Прочие изделия', 'Материалы'].indexOf(section) >= 0)) && items[items.length - 1].page === p.num) {
         var li = items[items.length - 1]; // продолжение наименования на следующей строке
         li.name = /-$/.test(li.name) ? li.name + cells[0] : li.name + ' ' + cells[0];
+        return;
+      }
+      // продолжение наименования (с количеством на первой строке): «Кабель дисплея IPEX20453-FFC» / «40P-200мм, обратный»
+      if (k < 0 && inName && prevIt && prevIt.page === p.num && prevIt.section === section && prevIt.qty && !prevIt.multi && HSEC.indexOf(section) >= 0 && !kitSub && !L.hasQ &&
+          !/^((А\d|A\d|БЧ)\s+)?\d{1,3}\s/.test(line) && !/^(Вер|Лист|Листов|Изм|Масса|Масштаб|Копировал|Формат|Инв|Подп|Взам)(\.|\s|$)/.test(cells[0]) && !(own && own.base && cells[0].indexOf(own.base) >= 0)) {
+        prevIt.name = /-$/.test(prevIt.name) ? prevIt.name + cells[0] : prevIt.name + ' ' + cells[0];
+        if (cells.length > 1) prevIt.note = (prevIt.note ? prevIt.note + ' ' : '') + cells.slice(1).join(' ');
         return;
       }
       var lead, name, rest;
@@ -288,8 +305,10 @@
         name = cells[k + 1] || '';
         rest = cells.slice(k + 2);
       } else {
-        if (['Стандартные изделия', 'Прочие изделия', 'Материалы'].indexOf(section) < 0) return;
+        if (HSEC.indexOf(section) < 0) return;
         var mm = /^((?:А\d|A\d|БЧ|\*\))\s+)?(\d{1,3})\s+(.*)$/.exec(cells.join('   '));
+        // строка без номера позиции, но с количеством в графе «Кол.» — отдельная позиция («Стяжка кабельная СК-200х3   1»)
+        if (!mm && L.geo && L.hasQ && inName && /^[A-Za-zА-Яа-яЁё]/.test(cells[0]) && cells.length >= 2) mm = [null, '', '', cells.join('   ')];
         if (!mm || !/[A-Za-zА-Яа-яЁё]/.test(mm[3])) return;
         lead = [(mm[1] || '').trim(), mm[2]]; var sp = mm[3].split(/\s{3,}/); name = sp[0]; rest = sp.slice(1);
       }
@@ -306,7 +325,7 @@
       var tk = name.split(/\s+/), q = tk.length;
       while (q > 0 && /^(\d+([.,\/]\d+)?|[-–—]|[хxХX])$/.test(tk[q - 1])) q--;
       if (tk.length - q >= 2 || (tk.length - q === 1 && /^[хxХX]$/.test(tk[q]))) { if (tk.length - q >= 2) multi = true; name = tk.slice(0, q).join(' '); }
-      else if (tk.length - q === 1) { if (!qty && /^\d+([.,]\d+)?$/.test(tk[q])) qty = tk[q]; name = tk.slice(0, q).join(' '); }
+      else if (tk.length - q === 1 && !qty) { if (/^\d+([.,]\d+)?$/.test(tk[q])) qty = tk[q]; name = tk.slice(0, q).join(' '); }
       items.push({ section: section, pos: pos ? +pos : null, format: fmt, base: d ? d.base : '', code: d ? d.code : '', name: name, page: p.num, qty: multi ? '' : qty, note: note, multi: multi, kit: kitSub, exec: exec });
     }); });
     return items;
