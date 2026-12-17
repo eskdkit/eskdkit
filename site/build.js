@@ -12,7 +12,7 @@ const CFG = {
   donateUrl: 'https://pay.cloudtips.ru/p/834f326c',
   tgUrl: 'https://t.me/eskdkit',   // Telegram-канал с новостями
   repoUrl: 'https://github.com/eskdkit/eskdkit',   // исходный код    // ссылка на страницу CloudTips
-  metrikaId: '',    // номер счётчика Яндекс Метрики (необязательно)
+  metrikaId: '115166019',    // номер счётчика Яндекс Метрики (необязательно)
   owner: 'Максим',  // для политики конфиденциальности
   updated: "19.11.2026",
 };
@@ -722,7 +722,14 @@ function metrika() {
   if (!CFG.metrikaId) return '';
   const id = CFG.metrikaId;
   // Только счётчик посещений: без Вебвизора, без карты кликов, без сбора содержимого форм
-  return `<script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym(${id},"init",{clickmap:false,trackLinks:true,accurateTrackBounce:true,webvisor:false});</script>`;
+  return `<script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym(${id},"init",{clickmap:false,trackLinks:true,accurateTrackBounce:true,webvisor:false});</script>
+<script>(function(){var g=function(n){try{ym(${id},'reachGoal',n)}catch(e){}},once={},g1=function(n){if(!once[n]){once[n]=1;g(n)}};
+var SVC=/(sotrudnichestvo|avtomatizaciya-kd|avtomatizaciya-normokontrolya|generaciya-dokumentov-po-formam|shablony-i-pasporta|poryadok-v-kd|obrazec-otcheta-audita)\.html/,here=location.pathname.split('/').pop();
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.type==='file'&&t.files&&t.files.length)g1('file_load')},true);
+document.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)g1('file_load')},true);
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a,button');if(!a)return;var h=a.getAttribute('href')||'',t=(a.textContent||'').toLowerCase();
+if(a.id==='qzGo')g1('quiz_result');else if(a.id==='qzPdf')g('quiz_pdf');else if(/svyaz\.html/.test(h))g('contact');else if(/cloudtips/i.test(h))g('donate');
+else if(SVC.test(h)&&!SVC.test(here))g('service_click');else if(a.tagName==='BUTTON'&&/(скачать|сохранить|excel|pdf|word|docx|svg)/.test(t))g('download')},true)})();</script>`;
 }
 
 const ICON = '<link rel="icon" href="favicon.svg" type="image/svg+xml">';
