@@ -21,6 +21,7 @@
 | [Пустые рамки ЕСКД](https://eskdkit.ru/blanki.html) | Бланки А4–А0 с рамкой и основной надписью по ГОСТ Р 2.104 (формы 1, 2, 2а) в PDF и шаблоном Word с автоматической нумерацией листов. |
 | [Проверка актуальности ГОСТ](https://eskdkit.ru/proverka-gost.html) | Все ссылки на ГОСТ, ГОСТ Р и ПНСТ в тексте, PDF или Word сверяются с перечнями действующих стандартов Росстандарта: действует, заменён и на что. |
 | [Обозначения по ГОСТ Р 2.201](https://eskdkit.ru/oboznachenie.html) | Проверка, расшифровка и сборка обозначений изделий и документов, справочник кодов документов. |
+| [Обозначение крепежа](https://eskdkit.ru/oboznachenie-krepezha.html) | Сборка и проверка обозначений болтов, винтов, гаек и шайб по ГОСТ 1759.0, список крепежа в Excel. |
 | [Ведомость ссылочных документов](https://eskdkit.ru/vedomost-ssylochnyh.html) | ВД по ГОСТ Р 2.106 из PDF и Word комплекта: ссылки на ГОСТ, ОСТ, СТО и ТУ, наименования из перечней Росстандарта, разделы, PDF и Excel. |
 | [Допуски и посадки](https://eskdkit.ru/dopuski-posadki.html) | Калькулятор по ГОСТ 25346 и ГОСТ 25347: отклонения, предельные размеры, зазоры и натяги, обозначение на чертеже, таблицы IT. |
 | [Общие допуски по ГОСТ 30893.1](https://eskdkit.ru/obshchie-dopuski.html) | Отклонения размеров с неуказанными допусками (f, m, c, v), пакетный расчёт, запись для технических требований. |
@@ -98,5 +99,6 @@ node site/build.js
 - [@pdf-lib/fontkit](https://github.com/Hopding/fontkit) — MIT
 - [SheetJS Community Edition](https://sheetjs.com) — Apache-2.0
 - шрифт [DejaVu](https://dejavu-fonts.github.io) (подмножество гарнитуры DejaVu Sans Condensed) — свободная лицензия Bitstream Vera / DejaVu
+- шрифты OpenGost Type A и Type B © Никита Волченков (чертёжный шрифт ГОСТ 2.304) — [SIL Open Font License 1.1](OFL-OpenGost.txt); файлы `OpenGostTypeA-Regular-ostroke.ttf` и `OpenGostTypeB-Regular-ostroke.ttf` распространяются без изменений
 
 Тексты ГОСТов в репозиторий не входят.

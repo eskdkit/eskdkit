@@ -162,6 +162,7 @@
 <script>/*__PDFLIB__*/</script>
 <script>/*__FONTKIT__*/</script>
 <script>var FONT_REG = '/*__FONT_REG__*/', FONT_IT = '/*__FONT_IT__*/';</script>
+<script>/*__GOSTFONT__*/</script>
 <script>/*__ESKDPDF__*/</script>
 <script>/*__PE__*/</script>
 <script>
@@ -245,7 +246,7 @@
     $('warnCard').hidden = !warns.length;
     if (!parsed.elems.length) { $('status').textContent = 'В BOM не найдено ни одного элемента с позиционным обозначением.'; return; }
     try {
-      var out = await PE.render(PDFLib, fontkit, $('italic').checked ? fonts.it : fonts.reg, blocks, m, opt);
+      var out = await PE.render(PDFLib, fontkit, await GOSTFONT.bytes($('italic').checked ? fonts.it : fonts.reg, $('italic').checked), blocks, m, opt);
       lastPdf = out.bytes; lastBlocks = blocks;
       if (lastUrl) URL.revokeObjectURL(lastUrl);
       lastUrl = URL.createObjectURL(new Blob([out.bytes], { type: 'application/pdf' }));

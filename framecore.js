@@ -89,9 +89,9 @@
       var w = font.widthOfTextAtSize(text, size) / PT, s = size;
       if (o.max && w > o.max) { s = Math.max(size * 0.55, size * o.max / w); w = font.widthOfTextAtSize(text, s) / PT; }
       var dx = o.align === 'center' ? -w / 2 : o.align === 'right' ? -w : 0;
-      if (o.rot === 90) p.drawText(text, { x: x * PT, y: (y + dx) * PT, size: s, font: font, color: rgb, rotate: deg(90) });
-      else if (o.rot === 180) p.drawText(text, { x: (x - dx) * PT, y: y * PT, size: s, font: font, color: rgb, rotate: deg(180) });
-      else p.drawText(text, { x: (x + dx) * PT, y: y * PT, size: s, font: font, color: rgb });
+      if (o.rot === 90) p.drawText(text, { x: x * PT, y: (y + dx) * PT, size: s, font: font, color: rgb, rotate: deg(90), ySkew: deg((typeof GOSTFONT !== 'undefined' && GOSTFONT.curSkew ? GOSTFONT.curSkew : 0)) });
+      else if (o.rot === 180) p.drawText(text, { x: (x - dx) * PT, y: y * PT, size: s, font: font, color: rgb, rotate: deg(180), ySkew: deg((typeof GOSTFONT !== 'undefined' && GOSTFONT.curSkew ? GOSTFONT.curSkew : 0)) });
+      else p.drawText(text, { x: (x + dx) * PT, y: y * PT, size: s, font: font, color: rgb, ySkew: deg((typeof GOSTFONT !== 'undefined' && GOSTFONT.curSkew ? GOSTFONT.curSkew : 0)) });
       return w;
     }
     function C(text, x0, y0, x1, y1, size, o) {

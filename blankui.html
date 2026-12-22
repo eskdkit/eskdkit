@@ -133,7 +133,7 @@
         <select id="font" class="sel">
           <option>GOST type A</option><option>ISOCPEUR</option><option>Arial</option><option>Times New Roman</option>
         </select>
-        <label class="chk"><input type="checkbox" id="ital" checked><span>Наклонный</span></label>
+        <label class="chk" data-fontsel><input type="checkbox" id="ital" checked><span>Наклонный</span></label>
       </section>
     </div>
 
@@ -154,6 +154,7 @@
 <script>/*__PDFLIB__*/</script>
 <script>/*__FONTKIT__*/</script>
 <script>var FONT_REG = '/*__FONT_REG__*/';</script>
+<script>/*__GOSTFONT__*/</script>
 <script>/*__BLANK__*/</script>
 <script>
 (function () {
@@ -204,7 +205,7 @@
     busy = true; refresh(); store(true);
     try {
       var s = sheets();
-      lastPdf = await BLANK.renderPdf(PDFLib, fontkit, fontBytes, s.list, { title: fileBase() });
+      lastPdf = await BLANK.renderPdf(PDFLib, fontkit, await GOSTFONT.bytes(fontBytes, $('ital').checked), s.list, { title: fileBase() });
       if (lastUrl) URL.revokeObjectURL(lastUrl);
       lastUrl = URL.createObjectURL(new Blob([lastPdf], { type: 'application/pdf' }));
       var pv = $('pv'); pv.textContent = '';
@@ -238,6 +239,7 @@
   });
   store(false);
   document.querySelectorAll('input, select').forEach(function (e) { e.addEventListener(e.type === 'text' || e.type === 'number' ? 'input' : 'change', later); });
+  document.addEventListener('fontchange', function () { later(); });
   document.querySelectorAll('input[name=form]').forEach(function (r) { r.addEventListener('change', function () { $('g26').checked = form() !== '2'; later(); }); });
   render();
 })();

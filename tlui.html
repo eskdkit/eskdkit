@@ -162,7 +162,7 @@
         </div>
         <label class="f" for="font">Шрифт для Word</label>
         <select id="font" class="sel"><option>GOST type A</option><option>ISOCPEUR</option><option>Arial</option><option selected>Times New Roman</option></select>
-        <label class="chk"><input type="checkbox" id="ital"><span>Наклонный (для Word)</span></label>
+        <label class="chk" data-fontsel><input type="checkbox" id="ital"><span>Наклонный</span></label>
         <div class="bar" style="margin:14px 0 0">
           <button class="primary" id="save">Скачать PDF</button>
           <button id="saveDocx">Скачать Word (.docx)</button>
@@ -179,6 +179,7 @@
 <script>/*__PDFLIB__*/</script>
 <script>/*__FONTKIT__*/</script>
 <script>var FONT_REG = '/*__FONT_REG__*/';</script>
+<script>/*__GOSTFONT__*/</script>
 <script>/*__BLANK__*/</script>
 <script>/*__TL__*/</script>
 <script>
@@ -220,12 +221,13 @@
   function geom() { var d = data(); return d.kind === 'lri' ? TL.lriGeom(d) : TL.titleGeom(d); }
   var lastUrl = null, lastPdf = null, timer = null, busy = false, again = false;
   function schedule() { clearTimeout(timer); timer = setTimeout(render, 250); }
+  document.addEventListener('fontchange', function () { schedule(); });
   async function render() {
     if (busy) { again = true; return; } busy = true; store(true);
     var k = kind(); document.querySelectorAll('[data-only]').forEach(function (e) { e.hidden = e.dataset.only.split(' ').indexOf(k) < 0; });
     $('kindNote').textContent = NOTES[k];
     try {
-      lastPdf = await BLANK.renderPdf(PDFLib, fontkit, fontBytes, [geom()], { title: fileBase() });
+      lastPdf = await BLANK.renderPdf(PDFLib, fontkit, await GOSTFONT.bytes(fontBytes, $('ital').checked), [geom()], { title: fileBase() });
       if (lastUrl) URL.revokeObjectURL(lastUrl);
       lastUrl = URL.createObjectURL(new Blob([lastPdf], { type: 'application/pdf' }));
       var pv = $('pv'); pv.textContent = ''; var fr = el('iframe', 'preview'); fr.title = 'Предпросмотр'; fr.src = lastUrl + '#view=Fit'; pv.appendChild(fr);

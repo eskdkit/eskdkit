@@ -185,9 +185,9 @@
         p.drawLine({ start: { x: x1 * PT, y: y1 * PT }, end: { x: x2 * PT, y: y2 * PT }, thickness: W[l[4]], color: rgb });
       });
       function T(text, x, y, s, rot) {
-        if (rot === 90) p.drawText(text, { x: x * PT, y: y * PT, size: s, font: font, color: rgb, rotate: deg(90) });
-        else if (rot === 180) p.drawText(text, { x: x * PT, y: y * PT, size: s, font: font, color: rgb, rotate: deg(180) });
-        else p.drawText(text, { x: x * PT, y: y * PT, size: s, font: font, color: rgb });
+        if (rot === 90) p.drawText(text, { x: x * PT, y: y * PT, size: s, font: font, color: rgb, rotate: deg(90), ySkew: deg((typeof GOSTFONT !== 'undefined' && GOSTFONT.curSkew ? GOSTFONT.curSkew : 0)) });
+        else if (rot === 180) p.drawText(text, { x: x * PT, y: y * PT, size: s, font: font, color: rgb, rotate: deg(180), ySkew: deg((typeof GOSTFONT !== 'undefined' && GOSTFONT.curSkew ? GOSTFONT.curSkew : 0)) });
+        else p.drawText(text, { x: x * PT, y: y * PT, size: s, font: font, color: rgb, ySkew: deg((typeof GOSTFONT !== 'undefined' && GOSTFONT.curSkew ? GOSTFONT.curSkew : 0)) });
       }
       g.texts.concat(g.copy.map(function (c) { return { t: c.t, x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1, s: 8, al: 'l', rot: 0 }; })).forEach(function (o) {
         var t = clean(o.t); if (!t && !o.sub) return;

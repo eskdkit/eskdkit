@@ -153,7 +153,7 @@
           <option value="A1-L">А1, горизонтально</option><option value="A1-P">А1, вертикально</option>
         </select>
         <div class="num"><input type="number" id="margin" min="0" max="30" value="5"><span>мм — отступ изображения от рамки</span></div>
-        <label class="chk"><input type="checkbox" id="g26" checked><span>Графа 26 (обозначение, повёрнутое на 180°, в левом верхнем углу)</span></label>
+        <label class="chk" data-fontsel><input type="checkbox" id="g26" checked><span>Графа 26 (обозначение, повёрнутое на 180°, в левом верхнем углу)</span></label>
         <div class="num"><input type="number" id="dpi" min="50" max="1200" value="150"><span>точек на дюйм у картинки (для подбора формата)</span></div>
       </section>
       <section class="card" id="ulCard" hidden>
@@ -188,6 +188,7 @@
 <script>/*__PDFLIB__*/</script>
 <script>/*__FONTKIT__*/</script>
 <script>var FONT_REG = '/*__FONT_REG__*/';</script>
+<script>/*__GOSTFONT__*/</script>
 <script>/*__FRAME__*/</script>
 <script>/*__ESKDPDF__*/</script>
 <script>/*__GOST__*/</script>
@@ -311,6 +312,7 @@
   $('ulAdd').addEventListener('click', function () { $('ulPick').click(); });
   $('ulPick').addEventListener('change', function () { var fs = Array.prototype.slice.call($('ulPick').files); $('ulPick').value = ''; if (fs.length) addUlFiles(fs); });
   document.querySelectorAll('input[name=smode]').forEach(function (r) { r.addEventListener('change', function () { refreshMode(); renderUl(); later(); }); });
+  document.addEventListener('fontchange', function () { later(); });
   $('desig').addEventListener('input', function () { refreshMode(); renderUl(); });
   $('ulFree').addEventListener('input', function () { store(true); });
   refreshMode(); renderUl();
@@ -319,7 +321,7 @@
     var m = meta(), nameDoc = [m.name, m.kind].filter(Boolean).join('. ');
     var items = [{ desig: m.desig, ver: drawItem.ver || m.ver, name: drawItem.name || nameDoc, hash: GOST3411.hex256(lastPdf), file: fileName(), size: lastPdf.length }].concat(ulExtra);
     try {
-      var bytes = await UL.render(PDFLib, fontkit, font, ESKDPDF, items, Object.assign({}, m, { name: ulExtra.length ? '' : nameDoc, free: $('ulFree').value }));
+      var bytes = await UL.render(PDFLib, fontkit, await GOSTFONT.bytes(font, false), ESKDPDF, items, Object.assign({}, m, { name: ulExtra.length ? '' : nameDoc, free: $('ulFree').value }));
       var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
       var a = el('a'); a.href = url; a.download = (m.ulDesig || 'UL').replace(/[\\/:*?"<>|]/g, '_') + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
@@ -332,7 +334,7 @@
     $('status').textContent = 'Собираю…';
     try {
       var s = { kind: src.kind, bytes: src.bytes, page: Math.max(0, Math.min((src.pages || 1) - 1, (+$('pdfPage').value || 1) - 1)), dpi: +$('dpi').value || 150 };
-      var out = await FRAME.render(PDFLib, fontkit, font, s, meta(), { format: $('format').value, margin: +$('margin').value, graph26: $('g26').checked });
+      var out = await FRAME.render(PDFLib, fontkit, await GOSTFONT.bytes(font, false), s, meta(), { format: $('format').value, margin: +$('margin').value, graph26: $('g26').checked });
       lastPdf = out.bytes;
       if (lastUrl) URL.revokeObjectURL(lastUrl);
       lastUrl = URL.createObjectURL(new Blob([out.bytes], { type: 'application/pdf' }));

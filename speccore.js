@@ -252,8 +252,8 @@
       var w = font.widthOfTextAtSize(text, size) / PT, s = size;
       if (o.max && w > o.max) { s = Math.max(size * 0.6, size * o.max / w); w = font.widthOfTextAtSize(text, s) / PT; }
       var dx = o.align === 'center' ? -w / 2 : o.align === 'right' ? -w : 0;
-      if (o.rot) p.drawText(text, { x: x * PT, y: (y + dx) * PT, size: s, font: font, color: rgb, rotate: deg(90) });
-      else p.drawText(text, { x: (x + dx) * PT, y: y * PT, size: s, font: font, color: rgb });
+      if (o.rot) p.drawText(text, { x: x * PT, y: (y + dx) * PT, size: s, font: font, color: rgb, rotate: deg(90), ySkew: deg((typeof GOSTFONT !== 'undefined' && GOSTFONT.curSkew ? GOSTFONT.curSkew : 0)) });
+      else p.drawText(text, { x: (x + dx) * PT, y: y * PT, size: s, font: font, color: rgb, ySkew: deg((typeof GOSTFONT !== 'undefined' && GOSTFONT.curSkew ? GOSTFONT.curSkew : 0)) });
       return w;
     }
     // текст по центру ячейки

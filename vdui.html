@@ -152,6 +152,7 @@
 <script>/*__PDFLIB__*/</script>
 <script>/*__FONTKIT__*/</script>
 <script>var FONT_REG = '/*__FONT_REG__*/', FONT_IT = '/*__FONT_IT__*/';</script>
+<script>/*__GOSTFONT__*/</script>
 <script>/*__CORE__*/</script>
 <script>/*__DOCXR__*/</script>
 <script>/*__STD__*/</script>
@@ -258,7 +259,7 @@
     store(true);
     if (!vd || !vd.count) return;
     try {
-      var r = await VD.render(PDFLib, fontkit, $('italic').checked ? fonts.it : fonts.reg, vd, meta(), {});
+      var r = await VD.render(PDFLib, fontkit, await GOSTFONT.bytes($('italic').checked ? fonts.it : fonts.reg, $('italic').checked), vd, meta(), {});
       lastPdf = r.bytes;
       if (lastUrl) URL.revokeObjectURL(lastUrl);
       lastUrl = URL.createObjectURL(new Blob([lastPdf], { type: 'application/pdf' }));

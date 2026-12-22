@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Обозначение крепежа по ГОСТ — болты, винты, гайки, шайбы</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1d2126; --muted: #626a73; --line: #dedbd2;
+    --accent: #1f5fa8; --err: #b3261e; --errbg: #fbe9e7; --warn: #8a5a00; --warnbg: #fdf1d6;
+    --note: #3d5a80; --notebg: #e6eef7; --ok: #1e6b3a; --okbg: #e3f3e8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1e2227; --ink: #e8eaed; --muted: #9aa3ad; --line: #32383f;
+      --accent: #7fb2ee; --err: #ff8a80; --errbg: #3a1d1b; --warn: #f2c261; --warnbg: #3a2f14;
+      --note: #9fc1e8; --notebg: #1c2a3a; --ok: #7fd49b; --okbg: #17301f;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 28px 20px 60px; }
+  header h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); }
+  .privacy { margin: 16px 0 0; padding: 10px 14px; border-left: 3px solid var(--ok); background: var(--okbg); border-radius: 0 6px 6px 0; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: minmax(330px, 420px) 1fr; gap: 20px; margin-top: 20px; align-items: start; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 16px; margin: 0 0 10px; }
+  .step { color: var(--muted); font-weight: 600; margin-right: 6px; }
+  .drop { border: 2px dashed var(--line); border-radius: 8px; padding: 20px 14px; text-align: center; cursor: pointer; }
+  .drop:hover, .drop.over, .drop:focus-visible { border-color: var(--accent); outline: none; }
+  .drop strong { display: block; }
+  .drop span { color: var(--muted); font-size: 13px; }
+  .file { margin-top: 8px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+  label.f { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 2px; }
+  input[type=text], input[type=number], textarea { width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+  textarea { resize: vertical; min-height: 54px; }
+  input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .sign { display: grid; grid-template-columns: 96px 1fr; gap: 6px 8px; align-items: center; margin-top: 6px; }
+  .sign input.lbl { color: var(--muted); }
+  .lit { display: flex; gap: 6px; }
+  .lit input { width: 52px; text-align: center; }
+  .chk { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin: 6px 0; }
+  .num { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 6px 0; }
+  .num input { width: 64px; }
+  button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  @media (prefers-color-scheme: dark) { button.primary { color: #10161d; } }
+  button:disabled { opacity: .5; cursor: default; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  #status { color: var(--muted); font-size: 14px; }
+  .preview { width: 100%; height: 1000px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  .empty { height: 300px; display: flex; align-items: center; justify-content: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; text-align: center; padding: 20px; }
+  .w { display: grid; grid-template-columns: 92px 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .w:first-of-type { border-top: 0; }
+  .chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; font-weight: 600; justify-self: start; white-space: nowrap; }
+  .chip.err { color: var(--err); background: var(--errbg); } .chip.warn { color: var(--warn); background: var(--warnbg); } .chip.note { color: var(--note); background: var(--notebg); }
+  .muted { color: var(--muted); font-size: 13px; }
+  .foot { color: var(--muted); font-size: 13px; margin-top: 26px; }
+  table.cols { border-collapse: collapse; font-size: 13px; margin: 6px 0; width: 100%; }
+  select.sel { width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+  .radio { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin: 4px 0; }
+  .ul-item { border-top: 1px solid var(--line); padding: 8px 0; }
+  .ul-item:first-of-type { border-top: 0; }
+  .ul-item .hdr { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .ul-item .g3 { display: grid; grid-template-columns: 1.4fr .5fr; gap: 6px; margin-top: 4px; }
+  .ul-item .hash { font: 12px/1.4 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; color: var(--muted); margin-top: 4px; }
+  .ul-item button.x { padding: 0 8px; font-size: 13px; }
+  table.cols td { border-bottom: 1px solid var(--line); padding: 3px 8px 3px 0; vertical-align: top; }
+
+  textarea#src { min-height: 150px; font: 14px/1.5 ui-monospace, Consolas, monospace; }
+  .res { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0 0 10px; }
+  .res h3 { margin: 0 0 6px; font: 600 16px/1.3 ui-monospace, Consolas, monospace; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .parts { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 6px 0 0; }
+  .parts td { padding: 4px 8px 4px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  .parts td.v { font-family: ui-monospace, Consolas, monospace; font-weight: 600; white-space: nowrap; }
+  .parts td.l { color: var(--muted); white-space: nowrap; }
+  .iss { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .iss li { margin: 4px 0; }
+  .fixrow { display: inline-flex; gap: 6px; align-items: center; margin-left: 6px; }
+  .fixrow code { background: var(--okbg); padding: 1px 6px; border-radius: 4px; }
+  .out { font: 600 18px/1.4 ui-monospace, Consolas, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0; word-break: break-all; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  table.codes { border-collapse: collapse; width: 100%; font-size: 14px; }
+  table.codes td, table.codes th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.codes td.c { font-weight: 700; font-family: ui-monospace, Consolas, monospace; white-space: nowrap; }
+  table.codes th { color: var(--muted); font-size: 13px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 18px 0 0; }
+  .tabs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .pane[hidden] { display: none; }
+  .res.bad { border-color: var(--err); }
+  .copy { padding: 2px 10px; font-size: 13px; }
+  table.list { border-collapse: collapse; width: 100%; font-size: 14px; }
+  table.list td, table.list th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.list td.m { font-family: ui-monospace, Consolas, monospace; }
+  select.sel:disabled, input:disabled { opacity: .5; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Обозначение крепежа по ГОСТ</h1>
+    <p>Соберите условное обозначение болта, винта, гайки или шайбы по ГОСТ 1759.0 и стандарту на изделие — или проверьте готовые обозначения из спецификации: инструмент разберёт их по частям и подскажет ошибки. Прототип, версия <span id="ver"></span>.</p>
+  </header>
+  <p class="privacy">Всё считается в вашем браузере, ничего никуда не отправляется.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="on" data-pane="pBuild">Собрать обозначение</button>
+    <button data-pane="pCheck">Проверить обозначения</button>
+    <button data-pane="pRef">Покрытия и материалы</button>
+  </div>
+
+  <div class="pane" id="pBuild">
+    <div class="grid">
+      <section class="card" style="margin-top:12px">
+        <h2><span class="step">1</span>Изделие и стандарт</h2>
+        <select id="std" class="sel"></select>
+        <p class="muted" id="stdNote" style="margin:6px 0 0"></p>
+        <div class="row3">
+          <div id="wAcc"><label class="f" for="acc">Класс точности</label><select id="acc" class="sel"></select></div>
+          <div id="wEx"><label class="f" for="ex">Исполнение</label><select id="ex" class="sel"></select></div>
+          <div id="wType" hidden><label class="f" for="type">Тип шайбы</label><select id="type" class="sel"></select></div>
+          <div><label class="f" for="d">Диаметр, мм</label><select id="d" class="sel"></select></div>
+          <div id="wPitch"><label class="f" for="pitch">Шаг резьбы</label><select id="pitch" class="sel"></select></div>
+          <div id="wTol"><label class="f" for="tol">Поле допуска</label><select id="tol" class="sel"></select></div>
+          <div id="wLen"><label class="f" for="len">Длина, мм</label><input type="number" id="len" min="1" step="1" value="20"></div>
+          <div id="wB"><label class="f" for="b">Длина резьбы, если удлинённая</label><input type="number" id="b" min="1" step="1" placeholder="нормальная"></div>
+          <div id="wS"><label class="f" for="s">Размер под ключ S, если не основной</label><input type="number" id="s" min="1" step="1" placeholder="основной"></div>
+        </div>
+        <label class="chk" id="wLh"><input type="checkbox" id="lh"><span>Левая резьба (LH)</span></label>
+        <h2 style="margin-top:14px"><span class="step">2</span>Материал и покрытие</h2>
+        <div class="row3">
+          <div id="wCls"><label class="f" for="cls">Класс прочности / группа</label><select id="cls" class="sel"></select></div>
+          <div><label class="f" for="mat">Марка материала</label><input type="text" id="mat" list="matList" placeholder="не указывать"><datalist id="matList"></datalist></div>
+          <div><label class="f" for="coat">Покрытие</label><select id="coat" class="sel"></select></div>
+          <div><label class="f" for="th">Толщина покрытия, мкм</label><input type="number" id="th" min="1" max="60" step="1" value="6"></div>
+        </div>
+      </section>
+      <div style="margin-top:12px">
+        <section class="card">
+          <h2>Обозначение</h2>
+          <div class="out" id="res"></div>
+          <div class="bar"><button class="primary" id="copy">Скопировать</button><button id="add">Добавить в список</button><span id="status"></span></div>
+          <table class="parts" id="parts"></table>
+          <ul class="iss" id="iss"></ul>
+          <p class="muted" id="analog"></p>
+        </section>
+        <section class="card" id="listCard" hidden>
+          <h2>Список <span class="muted" id="listCount"></span></h2>
+          <table class="list" id="list"></table>
+          <div class="bar" style="margin:10px 0 0"><button id="copyList">Скопировать список</button><button id="xlsList">Скачать Excel</button><button id="clearList">Очистить</button></div>
+          <p class="muted" style="margin:0">Список можно вставить в спецификацию: раздел «Стандартные изделия», колонки «Наименование» и «Кол.».</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" id="pCheck" hidden>
+    <section class="card" style="margin-top:12px">
+      <h2><span class="step">1</span>Обозначения — по одному в строке</h2>
+      <p class="muted" style="margin:0 0 6px">Можно вставить столбец «Наименование» из раздела «Стандартные изделия». Поддерживаются болты ГОСТ 7798, винты ГОСТ 1491, 11738, 17473, 17474, 17475, гайки ГОСТ 5915, шайбы ГОСТ 6402, 10450, 11371; остальные стандарты разбираются по общим правилам ГОСТ 1759.0.</p>
+      <textarea id="src" spellcheck="false" placeholder="Винт А.М4-6g×12.48.016 ГОСТ 17473-80&#10;Гайка М4-6Н.5.016 ГОСТ 5915-70&#10;Шайба 4 65Г 029 ГОСТ 6402-70&#10;Винт М3х8 ГОСТ 17475-80"></textarea>
+      <div class="bar" style="margin:10px 0 0"><button class="primary" id="run">Проверить</button><button id="copyFixed" disabled>Скопировать исправленный список</button><span id="cstatus"></span></div>
+    </section>
+    <div id="out"></div>
+  </div>
+
+  <div class="pane" id="pRef" hidden>
+    <section class="card" style="margin-top:12px">
+      <h2>Покрытия — ГОСТ 1759.0, табл. 5</h2>
+      <p class="muted" style="margin:0 0 6px">В обозначении пишут код и толщину в мкм без разделителя: 01 и 6 мкм — «016».</p>
+      <table class="codes" id="tCoat"></table>
+    </section>
+    <section class="card">
+      <h2>Группы материалов болтов, винтов, гаек — ГОСТ 1759.0</h2>
+      <p class="muted" style="margin:0 0 6px">Пишутся вместо класса прочности, для коррозионно-стойких сталей и цветных сплавов.</p>
+      <table class="codes" id="tGrpF"></table>
+    </section>
+    <section class="card">
+      <h2>Группы материалов шайб — ГОСТ 18123-82</h2>
+      <table class="codes" id="tGrpW"></table>
+    </section>
+  </div>
+
+  <p class="foot">Правила обозначения — ГОСТ 1759.0-87 и примеры условных обозначений из стандартов на изделия. Классы прочности — ГОСТ 1759.4 и 1759.5, покрытия — ГОСТ 1759.0 и ГОСТ 9.303. Диаметры проверяются по номенклатуре стандарта; наличие конкретной длины для диаметра сверяйте с таблицей стандарта. Аналоги ISO и DIN приведены для ориентира: размеры головок у них могут отличаться. Актуальность стандартов проверяйте на странице <a href="proverka-gost.html">«Проверка ГОСТ»</a>.</p>
+</main>
+<script>/*__XLSX__*/</script>
+<script>/*__FAST__*/</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function fmtN(n) { return String(n).replace('.', ','); }
+  var F = FAST, KEY = 'eskd-fast';
+  $('ver').textContent = F.VERSION;
+  // вкладки
+  document.querySelectorAll('.tabs button').forEach(function (b) { b.addEventListener('click', function () {
+    document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.querySelectorAll('.pane').forEach(function (p) { p.hidden = p.id !== b.dataset.pane; });
+  }); });
+  function opts(sel, list, val) { sel.textContent = ''; list.forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; sel.appendChild(op); }); if (val != null && list.some(function (o) { return String(o[0]) === String(val); })) sel.value = val; }
+  var stds = Object.keys(F.STD);
+  opts($('std'), stds.map(function (k) { return [k, F.STD[k].name + ' — ГОСТ ' + k + ' (' + F.STD[k].title.replace(/^\S+\s/, '').toLowerCase() + ')']; }), '17473-80');
+  var COATS = [['', 'без покрытия']].concat(Object.keys(F.COAT).map(function (k) { return [k, k + ' — ' + F.COAT[k]]; }));
+  opts($('coat'), COATS, '');
+  var st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  var LIST = st.list || [];
+  function setup() {
+    var S = F.STD[$('std').value], k = S.kind, thr = k === 'bolt' || k === 'screw' || k === 'nut';
+    $('stdNote').textContent = S.title + '.' + (S.status ? ' ' + S.status : '');
+    $('wAcc').hidden = !S.acc; if (S.acc) opts($('acc'), S.acc.map(function (a) { return [a, a]; }), $('acc').value || S.acc[0]);
+    $('wEx').hidden = S.ex.length < 2; opts($('ex'), S.ex.map(function (x) { return [x, String(x)]; }), $('ex').value);
+    $('wType').hidden = k !== 'spring'; if (k === 'spring') opts($('type'), Object.keys(F.SPRING_TYPES).map(function (t) { return [t, F.SPRING_TYPES[t]]; }), $('type').value);
+    var dv = $('d').value; opts($('d'), S.d.map(function (d) { return [d, (k === 'washer' || k === 'spring' ? 'для М' : 'М') + fmtN(d) + ([3.5, 14, 18, 22, 27, 33].indexOf(d) >= 0 ? ' (не рекоменд.)' : '')]; }), dv || (S.d.indexOf(8) >= 0 ? 8 : S.d[0]));
+    $('wPitch').hidden = $('wTol').hidden = $('wLh').hidden = !thr;
+    $('wLen').hidden = !S.len; $('wB').hidden = !S.b; $('wS').hidden = !S.s;
+    if (thr) opts($('tol'), (k === 'nut' ? ['6Н', '6G', '7Н'] : ['6g', '6e', '6f', '8g']).map(function (t) { return [t, t]; }), $('tol').value);
+    var cl = k === 'nut' ? F.CLS_NUT : k === 'washer' ? null : k === 'spring' ? null : F.CLS_BOLT;
+    var grp = k === 'washer' ? F.GRP_WASH : k === 'spring' ? null : F.GRP_FAST;
+    $('wCls').hidden = k === 'spring';
+    if (k !== 'spring') {
+      var list = [];
+      if (k === 'washer') list.push(['', 'не указывать']);
+      if (cl) list = list.concat(cl.map(function (c) { return ['c' + c, 'класс прочности ' + c]; }));
+      if (grp) list = list.concat(Object.keys(grp).map(function (g) { return ['g' + g, 'группа ' + g + ' — ' + grp[g]]; }));
+      opts($('cls'), list, $('cls').value || (k === 'nut' ? 'c5' : k === 'washer' ? 'g01' : 'c4.8'));
+      $('wCls').querySelector('label').textContent = k === 'washer' ? 'Группа материала' : 'Класс прочности / группа';
+    }
+    var ml = $('matList'); ml.textContent = '';
+    (k === 'spring' ? F.SPRING_MAT : k === 'washer' ? ['08кп', '10кп', 'Ст3', '12Х18Н10Т', 'Л63', 'АМг5'] : ['35', '40Х', '35Х', '30ХГСА', '12Х18Н10Т', 'Л63']).forEach(function (m) { var o = el('option'); o.value = m; ml.appendChild(o); });
+    if (k === 'spring' && !$('mat').value) $('mat').value = '65Г';
+    pitches(); update();
+  }
+  function pitches() {
+    var S = F.STD[$('std').value], d = +$('d').value, c = F.COARSE[d], fine = F.FINE[d] || [];
+    var list = [['', 'крупный ' + fmtN(c)]].concat(S.kind === 'bolt' || S.kind === 'screw' || S.kind === 'nut' ? fine.map(function (p) { return [p, 'мелкий ' + fmtN(p)]; }) : []);
+    opts($('pitch'), list, $('pitch').value);
+  }
+  function state() {
+    var S = F.STD[$('std').value], c = $('cls').value || '';
+    return { std: $('std').value, acc: S.acc ? $('acc').value : '', ex: +$('ex').value || 1, d: +$('d').value, pitch: $('pitch').value ? +$('pitch').value : 0, lh: $('lh').checked && !$('wLh').hidden,
+      tol: $('wTol').hidden ? '' : $('tol').value, len: S.len ? +$('len').value || '' : '', b: S.b ? +$('b').value || '' : '', s: S.s ? +$('s').value || '' : '',
+      cls: c[0] === 'c' ? c.slice(1) : '', grp: c[0] === 'g' ? c.slice(1) : '', mat: $('mat').value.trim(), coat: $('coat').value, th: $('coat').value ? $('th').value : '', type: S.kind === 'spring' ? $('type').value : '' };
+  }
+  var cur = '';
+  function update() {
+    var o = state(), r = F.build(o); cur = r.text || '';
+    $('res').textContent = cur;
+    var p = F.parse(cur), tb = $('parts'); tb.textContent = '';
+    (p.parts || []).forEach(function (x) { var tr = el('tr'); tr.appendChild(el('td', 'l', x[0])); tr.appendChild(el('td', '', x[1])); tb.appendChild(tr); });
+    var iss = $('iss'); iss.textContent = '';
+    var S = F.STD[o.std];
+    var notes = [];
+    if (o.coat && F.COAT && ['05', '06', '10', '11'].indexOf(o.coat) >= 0 && o.th) notes.push('Для химических покрытий (' + o.coat + ') толщину обычно не указывают — очистите поле, если она не нужна.');
+    if (o.cls && ['8.8', '9.8', '10.9', '12.9'].indexOf(o.cls) >= 0 && !o.mat) notes.push('Для класса прочности ' + o.cls + ' в обозначении обычно указывают марку стали (например, 40Х).');
+    (p.errors || []).concat(p.warn || []).filter(function (w) { return !/не указано поле допуска|Не указан класс точности/.test(w); }).concat(notes).forEach(function (w) { iss.appendChild(el('li', '', '⚠ ' + w)); });
+    $('analog').textContent = S.analog ? 'Ближайший аналог: ' + S.analog + '.' : '';
+    try { var x = {}; ['std', 'acc', 'ex', 'type', 'd', 'pitch', 'tol', 'len', 'b', 's', 'cls', 'mat', 'coat', 'th'].forEach(function (k) { x[k] = $(k).value; }); x.lh = $('lh').checked; x.list = LIST; localStorage.setItem(KEY, JSON.stringify(x)); } catch (e) {}
+  }
+  // восстановление
+  ['acc', 'ex', 'type', 'd', 'pitch', 'tol', 'len', 'b', 's', 'cls', 'mat', 'coat', 'th'].forEach(function (k) { if (st[k] != null) { var e = $(k); if (e.tagName !== 'SELECT') e.value = st[k]; } });
+  if (st.std && F.STD[st.std]) $('std').value = st.std;
+  setup();
+  ['acc', 'ex', 'type', 'cls', 'coat', 'tol', 'pitch'].forEach(function (k) { if (st[k] != null) { try { $(k).value = st[k]; } catch (e) {} } });
+  if (st.lh) $('lh').checked = true;
+  update();
+  $('std').addEventListener('change', function () { $('mat').value = ''; setup(); });
+  $('d').addEventListener('change', function () { pitches(); update(); });
+  ['acc', 'ex', 'type', 'pitch', 'tol', 'len', 'b', 's', 'cls', 'mat', 'coat', 'th', 'lh'].forEach(function (k) { $(k).addEventListener('input', update); $(k).addEventListener('change', update); });
+  function copyText(t, cb) { if (navigator.clipboard) navigator.clipboard.writeText(t).then(cb, function () { fb(t); cb(); }); else { fb(t); cb(); } }
+  function fb(t) { var a = el('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); }
+  $('copy').addEventListener('click', function () { copyText(cur, function () { $('status').textContent = 'Скопировано.'; setTimeout(function () { $('status').textContent = ''; }, 2000); }); });
+  function drawList() {
+    var t = $('list'); t.textContent = ''; $('listCard').hidden = !LIST.length; $('listCount').textContent = LIST.length ? '(' + LIST.length + ')' : '';
+    LIST.forEach(function (it, i) {
+      var tr = el('tr'); tr.appendChild(el('td', 'm', it.t));
+      var q = el('input'); q.type = 'number'; q.min = 1; q.value = it.q; q.style.width = '70px'; q.addEventListener('input', function () { it.q = +q.value || 1; update(); });
+      var td = el('td'); td.appendChild(q); tr.appendChild(td);
+      var x = el('button', 'copy', '×'); x.title = 'Удалить'; x.addEventListener('click', function () { LIST.splice(i, 1); drawList(); update(); });
+      var td2 = el('td'); td2.appendChild(x); tr.appendChild(td2); t.appendChild(tr);
+    });
+  }
+  $('add').addEventListener('click', function () { var f = LIST.filter(function (x) { return x.t === cur; })[0]; if (f) f.q++; else LIST.push({ t: cur, q: 1 }); drawList(); update(); });
+  $('clearList').addEventListener('click', function () { LIST = []; drawList(); update(); });
+  $('copyList').addEventListener('click', function () { copyText(LIST.map(function (x) { return x.t + '\t' + x.q; }).join('\n'), function () { $('status').textContent = 'Список скопирован.'; }); });
+  $('xlsList').addEventListener('click', function () {
+    var ws = XLSX.utils.aoa_to_sheet([['Наименование', 'Кол.']].concat(LIST.map(function (x) { return [x.t, x.q]; })));
+    ws['!cols'] = [{ wch: 50 }, { wch: 8 }]; var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Крепёж'); XLSX.writeFile(wb, 'Крепёж.xlsx');
+  });
+  drawList();
+  // проверка
+  var fixed = [];
+  $('run').addEventListener('click', function () {
+    var lines = $('src').value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean), out = $('out'); out.textContent = ''; fixed = [];
+    var nErr = 0, nWarn = 0;
+    lines.forEach(function (ln) {
+      var r = F.parse(ln), sug = F.suggest(r), box = el('div', 'res' + (r.errors.length ? ' bad' : ''));
+      var h = el('h3'); h.appendChild(document.createTextNode(ln));
+      if (r.errors.length) { h.appendChild(el('span', 'chip err', 'ошибка')); nErr++; } else if (r.warn.length) { h.appendChild(el('span', 'chip warn', 'замечания')); nWarn++; } else h.appendChild(el('span', 'chip note', 'в порядке'));
+      box.appendChild(h);
+      if (r.parts.length) { var tb = el('table', 'parts'); r.parts.forEach(function (x) { var tr = el('tr'); tr.appendChild(el('td', 'l', x[0])); tr.appendChild(el('td', '', x[1])); tb.appendChild(tr); }); box.appendChild(tb); }
+      var ul = el('ul', 'iss'); r.errors.forEach(function (w) { ul.appendChild(el('li', '', '✖ ' + w)); }); r.warn.forEach(function (w) { ul.appendChild(el('li', '', '⚠ ' + w)); });
+      if (sug) { var li = el('li', '', (r.cls || r.grp || r.kind === 'washer' || r.kind === 'spring' ? '' : 'Класс прочности допишите сами. ') + 'Запись по примерам стандарта:'); var c = el('code', '', sug); li.appendChild(document.createTextNode(' ')); li.appendChild(c); ul.appendChild(li); li.querySelector('code').style.cssText = 'background:var(--okbg);padding:1px 6px;border-radius:4px'; }
+      if (r.std && F.STD[r.std] && F.STD[r.std].analog) ul.appendChild(el('li', 'muted', 'Ближайший аналог: ' + F.STD[r.std].analog + '.'));
+      box.appendChild(ul); out.appendChild(box);
+      fixed.push(sug || ln);
+    });
+    $('cstatus').textContent = lines.length ? 'Проверено: ' + lines.length + (nErr ? ', с ошибками: ' + nErr : '') + (nWarn ? ', с замечаниями: ' + nWarn : '') + '.' : 'Вставьте обозначения.';
+    $('copyFixed').disabled = !fixed.some(function (f, i) { return f !== lines[i]; });
+  });
+  $('copyFixed').addEventListener('click', function () { copyText(fixed.join('\n'), function () { $('cstatus').textContent = 'Исправленный список скопирован.'; }); });
+  // справочник
+  function codes(id, obj, h1, h2) { var t = $(id); var tr = el('tr'); tr.appendChild(el('th', '', h1)); tr.appendChild(el('th', '', h2)); t.appendChild(tr); Object.keys(obj).forEach(function (k) { var r = el('tr'); r.appendChild(el('td', 'c', k)); r.appendChild(el('td', '', obj[k])); t.appendChild(r); }); }
+  codes('tCoat', F.COAT, 'Код', 'Покрытие'); codes('tGrpF', F.GRP_FAST, 'Группа', 'Марки'); codes('tGrpW', F.GRP_WASH, 'Группа', 'Марки');
+})();
+</script>
+</body>
+</html>
