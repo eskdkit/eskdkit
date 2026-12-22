@@ -71,6 +71,7 @@
   .ul-item .hash { font: 12px/1.4 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; color: var(--muted); margin-top: 4px; }
   .ul-item button.x { padding: 0 8px; font-size: 13px; }
   table.cols td { border-bottom: 1px solid var(--line); padding: 3px 8px 3px 0; vertical-align: top; }
+  .next { margin: -4px 0 12px; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--card); border-radius: 0 6px 6px 0; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -144,6 +145,7 @@
         <button id="saveSvg" title="Векторный рисунок для CAD, Inkscape, Visio">Скачать SVG</button>
         <span id="status"></span>
       </div>
+      <p class="next" id="next" hidden>Делаете курсовую, пояснительную записку или отчёт? Пригодятся <a href="shablon-word.html">шаблон Word по ГОСТ Р 2.105</a> с рамкой и стилями и <a href="titulnyj-list.html">титульный лист</a> с листом утверждения.</p>
       <div id="pv"><div class="empty">Собираем лист…</div></div>
     </div>
   </div>
@@ -221,6 +223,7 @@
     var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   }
+  ['savePdf', 'saveDocx', 'saveSvg'].forEach(function (id) { $(id).addEventListener('click', function () { $('next').hidden = false; }); });
   $('savePdf').addEventListener('click', function () { if (lastPdf) download(lastPdf, fileBase() + '.pdf', 'application/pdf'); });
   $('saveDocx').addEventListener('click', function () {
     // Word: первый лист — своя форма, все следующие — 2а; номера листов — полями PAGE и NUMPAGES
